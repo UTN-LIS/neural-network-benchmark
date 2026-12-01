@@ -1,0 +1,3 @@
+# Canonical dataset bytes are part of the reproducibility contract (sha256
+# fingerprints). Disable EOL conversion so every checkout gets identical bytes.
+desktop/backend/datasets/*.csv -text

@@ -18,7 +18,11 @@ from PyInstaller.utils.hooks import collect_submodules
 SPEC_DIR = Path(SPECPATH).resolve()  # noqa: F821 - injected by PyInstaller
 REPO_ROOT = SPEC_DIR.parents[1]
 
-DATASETS_DIR = REPO_ROOT / ".cache" / "prebenchmark"
+DATASETS_DIR = SPEC_DIR / "datasets"
+if not DATASETS_DIR.is_dir():
+    # Older checkouts may not have the committed bundle yet; fall back to the
+    # local cache populated by stage_datasets.py.
+    DATASETS_DIR = REPO_ROOT / ".cache" / "prebenchmark"
 EXPORTS_DIR = REPO_ROOT / "results" / "exports"
 REPORTS_DIR = REPO_ROOT / "results" / "reports"
 

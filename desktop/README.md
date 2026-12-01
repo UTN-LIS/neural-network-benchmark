@@ -49,8 +49,8 @@ Back up or collect student work by copying the `benchmark/results` directory.
 
 The sidecar bundle contains:
 
-- the six canonical dataset CSVs (4.2 MB), copied to `.cache/prebenchmark` on
-  first run;
+- the six canonical dataset CSVs (4.2 MB), committed under
+  `desktop/backend/datasets` and copied to `.cache/prebenchmark` at build time;
 - the exported suites and the generated HTML/PDF reports currently in the
   repository, copied once into `results/exports` and `results/reports`.
 
@@ -64,8 +64,10 @@ menu but remain registered are still bundled, so the API stays complete.
   environment. The sidecar wraps the FastAPI app, so the server dependencies are
   required at build time too.
 - Node.js 20+ (tested with Node 24) and npm.
-- The canonical datasets present in `.cache/prebenchmark` (the staging script
-  downloads anything missing; this is the only network step of the build).
+- No network is needed: the six canonical CSVs are committed under
+  `desktop/backend/datasets`; `stage_datasets.py` copies them into
+  `.cache/prebenchmark` and verifies them. Use `--download` only to refresh a
+  missing bundled file.
 
 ## Development
 
