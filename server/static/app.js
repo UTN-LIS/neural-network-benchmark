@@ -41,6 +41,12 @@ const fmt = (value, digits = 3) => {
 const esc = (value) =>
   String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+// "wine_quality" -> "Wine_quality"; the API keeps the canonical key.
+const datasetLabel = (name) => {
+  const text = String(name || "");
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : "";
+};
+
 async function api(path, options) {
   const response = await fetch(path, options);
   let body = null;
@@ -1040,16 +1046,17 @@ function renderCompareTab() {
   const evidence = state.evidence;
   if (!evidence) {
     $("exp-cards").innerHTML = '<div class="loading">No se pudo cargar la evidencia de las suites.</div>';
+    $("failure-summary").innerHTML = "";
     return;
   }
   const experiments = evidence.experiments || [];
 
   $("exp-cards").innerHTML = experiments.length
     ? experiments.map((experiment) => {
-        const bestFamily = (experiment.families || [])[0];
-        return '<div class="card"><h2>' + esc(experiment.experiment_id) +
+        const bestConfig = experiment.best_config;
+        return '<div class="card"><h2 title="' + esc(experiment.experiment_id) + '">' +
+          esc(datasetLabel(experiment.dataset)) +
           '<span class="tag ok">suite completa</span></h2>' +
-          '<p class="kv">Dataset: <b>' + esc(experiment.dataset) + "</b></p>" +
           "<div style='margin:10px 0'>" +
             stat("Corridas", experiment.runs) +
             stat("Grupos", experiment.groups) +
@@ -1057,8 +1064,8 @@ function renderCompareTab() {
             stat("Variantes cw", experiment.class_weight_variants) +
             stat("Tiempo total", experiment.hours >= 0.1 ? experiment.hours + " h CPU" : "< 0.1 h CPU") +
           "</div>" +
-          (bestFamily
-            ? '<p class="kv">Mejor familia: <b>' + esc(bestFamily.label) + "</b> · F1 " + fmt(bestFamily.f1_mean, 4) + "</p>"
+          (bestConfig
+            ? '<p class="kv">Mejor configuración: <b>' + esc(bestConfig.label) + "</b> · F1 " + fmt(bestConfig.f1_mean, 4) + "</p>"
             : "") +
           '<p style="margin:12px 0 0">' +
             (experiment.report_url ? '<a href="' + experiment.report_url + '" target="_blank">Informe HTML</a>' : "") +
@@ -1069,6 +1076,7 @@ function renderCompareTab() {
     : '<div class="empty">No hay suites completas exportadas en results/exports.</div>';
 
   let rows = "";
+  const issues = new Map();
   experiments.forEach((experiment) => {
     (experiment.families || []).forEach((family) => {
       rows += "<tr" + (family.is_bottom ? " class='flag'" : "") + ">" +
@@ -1079,16 +1087,40 @@ function renderCompareTab() {
         "<td class='num'>" + fmt(family.f1_mean, 4) + "</td>" +
         "<td class='num'>" + fmt(family.accuracy_mean, 4) + "</td>" +
         "<td class='num'>" + fmt(family.epochs_mean, 1) + "</td>" +
-        "<td class='num'>" + fmt(family.time_mean, 1) + " s</td>" +
-        "<td>" + (family.failure_label ? esc(family.failure_label) : "—") + "</td></tr>";
+        "<td class='num'>" + fmt(family.time_mean, 1) + " s</td></tr>";
+
+      if (family.failure_mode) {
+        const key = family.label + "|" + family.failure_mode;
+        if (!issues.has(key)) {
+          issues.set(key, {
+            label: family.label,
+            message: family.failure_label || "",
+            datasets: new Set(),
+          });
+        }
+        issues.get(key).datasets.add(experiment.dataset);
+      }
     });
   });
 
   $("family-table").innerHTML = rows
-    ? "<table><thead><tr><th>Dataset</th><th>Familia</th><th class='num'>n</th><th class='num'>F1</th>" +
+    ? "<table><thead><tr><th>Dataset</th><th>Combinación</th><th class='num'>n</th><th class='num'>F1</th>" +
       "<th class='num'>Accuracy</th><th class='num'>Épocas</th><th class='num'>Tiempo</th>" +
-      "<th>Diagnóstico</th></tr></thead><tbody>" + rows + "</tbody></table>"
-    : '<div class="empty">Sin familias para mostrar.</div>';
+      "</tr></thead><tbody>" + rows + "</tbody></table>"
+    : '<div class="empty">Sin combinaciones para mostrar.</div>';
+
+  const issueList = Array.from(issues.values())
+    .sort((left, right) => left.label.localeCompare(right.label, "es"));
+  $("failure-summary").innerHTML = issueList.length
+    ? '<div class="alert bad" style="margin-top:12px">' +
+      "<b>Diagnóstico general de combinaciones problemáticas</b>" +
+      '<ul style="margin:8px 0 0;padding-left:20px">' +
+      issueList.map((issue) =>
+        "<li><b>" + esc(issue.label) + "</b> (" +
+        esc(Array.from(issue.datasets).join(", ")) + "): " + esc(issue.message) + "</li>"
+      ).join("") +
+      "</ul></div>"
+    : "";
 
   const withSuite = new Set(evidence.datasets_with_suite || []);
   let coverage =

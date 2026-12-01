@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prebenchmark UI</title>
+<title>Benchmark UI</title>
 <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
 
 <header>
-  <h1>Prebenchmark — Banco de pruebas de redes neuronales</h1>
+  <h1>Benchmark - Banco de pruebas de redes neuronales</h1>
   <p class="sub">Corrida individual de configuraciones y comparación de las suites completas</p>
 </header>
 
@@ -172,12 +172,13 @@
   <div class="grid g-3" id="exp-cards"></div>
 
   <div class="panel" style="margin-top:18px">
-    <h2>Familias de hiperparámetros: optimizador × tasa de aprendizaje</h2>
+    <h2>Combinaciones de hiperparámetros: optimizador × tasa de aprendizaje</h2>
     <p class="sub" style="margin-top:0">
-      Medias reales por familia sobre las corridas completadas de cada suite. El modo de fallo se
-      infiere de las épocas ejecutadas: colapso temprano (lr alta) o agotamiento del tope (lr baja).
+      Medias reales por combinación sobre las corridas completadas de cada suite. Las filas marcadas
+      como problemáticas comparten un diagnóstico general que se muestra una sola vez debajo de la tabla.
     </p>
     <div id="family-table"><div class="loading">Cargando evidencia…</div></div>
+    <div id="failure-summary"></div>
   </div>
 
   <div class="panel" style="margin-top:18px">
