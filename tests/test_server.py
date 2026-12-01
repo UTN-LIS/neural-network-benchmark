@@ -320,24 +320,29 @@ def test_evidence_derives_failure_modes_from_exports(client: TestClient, tmp_pat
     exports.mkdir(parents=True)
     rows = []
     families = [
-        ("adam", 0.1, 30, 0.19, 4.0),
-        ("sgd", 0.001, 500, 0.21, 50.0),
-        ("adam", 0.001, 110, 0.88, 12.0),
-        ("adam", 0.01, 40, 0.88, 5.0),
-        ("sgd", 0.01, 300, 0.86, 30.0),
-        ("sgd", 0.1, 90, 0.87, 10.0),
+        # activation, optimizer, lr, init, epochs, f1, seconds
+        ("relu", "adam", 0.1, "he", 30, 0.19, 4.0),
+        ("sigmoid", "sgd", 0.001, "he", 500, 0.21, 50.0),
+        ("relu", "adam", 0.001, "xavier", 110, 0.88, 12.0),
+        ("tanh", "adam", 0.01, "he", 40, 0.90, 5.0),
+        ("tanh", "sgd", 0.01, "xavier", 300, 0.86, 30.0),
+        ("relu", "sgd", 0.1, "xavier", 90, 0.87, 10.0),
     ]
     config_ids = []
-    for family_index, (optimizer, lr, epochs, f1, seconds) in enumerate(families):
+    config_weights = []
+    for family_index, (activation, optimizer, lr, init, epochs, f1, seconds) in enumerate(families):
         for seed in (42, 123):
             config_id = f"cfg-{family_index}-{seed}"
             config_ids.append(config_id)
+            config_weights.append("balanced" if family_index == 3 else "none")
             rows.append(
                 {
                     "config_id": config_id,
                     "dataset": "wine_quality",
+                    "activation": activation,
                     "optimizer": optimizer,
                     "lr": lr,
+                    "init": init,
                     "f1_macro": f1,
                     "accuracy": f1 + 0.05,
                     "epochs_executed": epochs,
@@ -348,7 +353,7 @@ def test_evidence_derives_failure_modes_from_exports(client: TestClient, tmp_pat
                 }
             )
     pd.DataFrame(rows).to_csv(exports / "master_20260101T000000Z.csv", index=False)
-    pd.DataFrame({"config_id": config_ids, "class_weight": [None] * len(config_ids)}).to_csv(
+    pd.DataFrame({"config_id": config_ids, "class_weight": config_weights}).to_csv(
         exports / "configs_20260101T000000Z.csv", index=False
     )
     pd.DataFrame({"group_key": [f"grp-{index}" for index in range(6)]}).to_csv(
@@ -383,6 +388,15 @@ def test_evidence_derives_failure_modes_from_exports(client: TestClient, tmp_pat
     assert body["groups"] == 6
     assert len(body["families"]) == 6
 
+    best = body["best_config"]
+    assert best["label"] == "tanh + adam + lr=0.01 + he + cw=balanced"
+    assert best["activation"] == "tanh"
+    assert best["optimizer"] == "adam"
+    assert best["init"] == "he"
+    assert best["class_weight"] == "balanced"
+    assert best["n"] == 2
+    assert best["f1_mean"] == pytest.approx(0.90)
+
     modes = {issue["family"]: issue["failure_mode"] for issue in body["known_issues"]}
     assert modes["adam + lr=0.1"] == "collapse"
     assert modes["sgd + lr=0.001"] == "no_converge"
@@ -390,6 +404,14 @@ def test_evidence_derives_failure_modes_from_exports(client: TestClient, tmp_pat
     catalog = client.get("/api/evidence").json()
     assert catalog["datasets_with_suite"] == ["wine_quality"]
     assert all(item["dataset"] != "digits" for item in catalog["experiments"])
+    assert catalog["experiments"][0]["best_config"]["label"] == best["label"]
+
+
+def test_index_uses_benchmark_title(client: TestClient) -> None:
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "Benchmark - Banco de pruebas de redes neuronales" in response.text
+    assert "Prebenchmark - Banco de pruebas" not in response.text
 
 
 def test_reports_are_served_without_path_traversal(client: TestClient, tmp_path: Path) -> None:

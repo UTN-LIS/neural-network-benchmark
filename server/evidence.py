@@ -128,6 +128,82 @@ def _families(runs: pd.DataFrame) -> list[dict[str, Any]]:
     return families
 
 
+def _best_configuration(
+    runs: pd.DataFrame, configs: pd.DataFrame | None = None
+) -> dict[str, Any] | None:
+    """Best full configuration by mean macro F1.
+
+    A full configuration is activation + optimizer + lr + init, plus
+    ``class_weight`` when the suite contains more than one variant. Grouping
+    only by optimizer + lr answers a different question (see ``_families``).
+    """
+    required = {"activation", "optimizer", "lr", "init", "f1_macro", "epochs_executed"}
+    if not required.issubset(runs.columns) or runs.empty:
+        return None
+
+    usable = runs
+    if "execution_state" in runs.columns:
+        completed = runs[runs["execution_state"].isin(COMPLETED_STATES)]
+        if not completed.empty:
+            usable = completed
+    usable = usable[usable["f1_macro"].notna()]
+    if usable.empty:
+        return None
+
+    keys = ["activation", "optimizer", "lr", "init"]
+    if (
+        configs is not None
+        and not configs.empty
+        and "config_id" in usable.columns
+        and {"config_id", "class_weight"}.issubset(configs.columns)
+    ):
+        weights = configs[["config_id", "class_weight"]].drop_duplicates("config_id")
+        usable = usable.merge(weights, on="config_id", how="left")
+        usable["class_weight"] = usable["class_weight"].fillna("none")
+        if usable["class_weight"].nunique(dropna=False) > 1:
+            keys.append("class_weight")
+
+    aggregations: dict[str, tuple[str, str]] = {
+        "n": ("f1_macro", "size"),
+        "f1_mean": ("f1_macro", "mean"),
+        "epochs_mean": ("epochs_executed", "mean"),
+    }
+    if "accuracy" in usable.columns:
+        aggregations["accuracy_mean"] = ("accuracy", "mean")
+    if "training_time" in usable.columns:
+        aggregations["time_mean"] = ("training_time", "mean")
+
+    grouped = (
+        usable.groupby(keys, dropna=False)
+        .agg(**aggregations)
+        .reset_index()
+        .sort_values(["f1_mean", "n"], ascending=[False, False])
+        .reset_index(drop=True)
+    )
+    if grouped.empty:
+        return None
+
+    row = grouped.iloc[0]
+    class_weight = str(row["class_weight"]) if "class_weight" in keys else "none"
+    label = f"{row['activation']} + {row['optimizer']} + lr={row['lr']} + {row['init']}"
+    if class_weight not in {"none", "None", "nan", ""}:
+        label += f" + cw={class_weight}"
+
+    return {
+        "label": label,
+        "activation": str(row["activation"]),
+        "optimizer": str(row["optimizer"]),
+        "lr": _num(row["lr"], 6),
+        "init": str(row["init"]),
+        "class_weight": class_weight,
+        "n": int(row["n"]),
+        "f1_mean": _num(row["f1_mean"]),
+        "accuracy_mean": _num(row.get("accuracy_mean")),
+        "epochs_mean": _num(row.get("epochs_mean"), 2),
+        "time_mean": _num(row.get("time_mean"), 2),
+    }
+
+
 def _experiment_record(
     experiment_dir: Path,
     reports_root: Path,
@@ -162,6 +238,7 @@ def _experiment_record(
         groups = int(runs["config_id"].nunique())
 
     class_weight_variants = 1
+    configs = pd.DataFrame()
     configs_path = _latest(experiment_dir, "configs_*.csv")
     if configs_path is not None:
         try:
@@ -189,6 +266,7 @@ def _experiment_record(
         "hours": _num(total_seconds / 3600, 2),
         "report_url": f"/api/reports/{experiment_id}" if report_html else None,
         "pdf_url": f"/api/reports/{experiment_id}/pdf" if report_pdf else None,
+        "best_config": _best_configuration(runs, configs),
         "families": _families(runs),
     }
 
@@ -228,6 +306,7 @@ def dataset_evidence(dataset: str, experiments: list[dict[str, Any]]) -> dict[st
         return {
             "dataset": dataset,
             "available": False,
+            "best_config": None,
             "families": [],
             "known_issues": [],
         }
@@ -259,6 +338,7 @@ def dataset_evidence(dataset: str, experiments: list[dict[str, Any]]) -> dict[st
         "hours": record["hours"],
         "report_url": record["report_url"],
         "pdf_url": record["pdf_url"],
+        "best_config": record["best_config"],
         "families": families,
         "known_issues": known_issues,
     }
