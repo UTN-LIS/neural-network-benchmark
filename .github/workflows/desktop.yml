@@ -24,10 +24,8 @@ jobs:
             os: macos-15
             command: dist:mac
             artifact: macos-arm64
-          - name: macos-x64
-            os: macos-15-intel
-            command: dist:mac
-            artifact: macos-x64
+          # torch 2.14.1 only publishes macOS arm64 wheels (PyPI dropped
+          # x86_64 after 2.2.2), so Intel macOS is not part of the matrix.
           - name: linux-x64
             os: ubuntu-latest
             command: dist:linux
@@ -42,6 +40,7 @@ jobs:
           cache: pip
           cache-dependency-path: |
             requirements.txt
+            requirements-server.txt
             desktop/backend/requirements-build.txt
 
       - uses: actions/setup-node@v4
@@ -55,6 +54,7 @@ jobs:
         run: python -m pip install "torch==2.14.1" --index-url https://download.pytorch.org/whl/cpu
 
       # The CPU index does not publish macOS wheels; PyPI's macOS wheel is CPU-only.
+      # It only exists for arm64 in torch 2.14.1.
       - name: Install PyTorch (macOS)
         if: runner.os == 'macOS'
         run: python -m pip install "torch==2.14.1"
@@ -62,7 +62,10 @@ jobs:
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt -r desktop/backend/requirements-build.txt
+          python -m pip install -r requirements-server.txt -r desktop/backend/requirements-build.txt
+
+      - name: Verify server dependencies
+        run: python -c "import fastapi, uvicorn, pydantic; print(fastapi.__version__, uvicorn.__version__, pydantic.VERSION)"
 
       - name: Stage offline datasets
         run: python desktop/backend/stage_datasets.py

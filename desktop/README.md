@@ -59,8 +59,10 @@ menu but remain registered are still bundled, so the API stays complete.
 
 ## Prerequisites
 
-- Python 3.13 with `requirements.txt` and `desktop/backend/requirements-build.txt`
-  installed in the active environment.
+- Python 3.13 with `requirements-server.txt` (which includes `requirements.txt`)
+  and `desktop/backend/requirements-build.txt` installed in the active
+  environment. The sidecar wraps the FastAPI app, so the server dependencies are
+  required at build time too.
 - Node.js 20+ (tested with Node 24) and npm.
 - The canonical datasets present in `.cache/prebenchmark` (the staging script
   downloads anything missing; this is the only network step of the build).
@@ -102,7 +104,9 @@ Artifacts land in `desktop/release/`.
 
 **Build each target on its own OS.** PyInstaller does not cross-compile, and a
 macOS sidecar cannot be produced on Windows. The GitHub Actions workflow
-`.github/workflows/desktop.yml` builds all three platforms in parallel.
+`.github/workflows/desktop.yml` builds Windows, Apple Silicon macOS and Linux in
+parallel. Intel macOS is not supported: `torch==2.14.1` only publishes macOS
+arm64 wheels (PyPI stopped shipping x86_64 wheels after 2.2.2).
 
 ## Code signing
 
