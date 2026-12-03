@@ -110,6 +110,12 @@ macOS sidecar cannot be produced on Windows. The GitHub Actions workflow
 parallel. Intel macOS is not supported: `torch==2.14.1` only publishes macOS
 arm64 wheels (PyPI stopped shipping x86_64 wheels after 2.2.2).
 
+The workflow runs on pull requests to `main` when a relevant path changes
+(`desktop/**`, `prebenchmark/**`, `server/**`, requirements, exported results or
+the workflow itself) and on every push to `main`. Pushes to feature/staging
+branches do not build. Tags `desktop-v*` and `workflow_dispatch` also trigger
+it.
+
 ## Code signing
 
 The current configuration produces unsigned artifacts:
