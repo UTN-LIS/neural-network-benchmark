@@ -2,11 +2,32 @@ name: desktop
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - "desktop/**"
+      - "prebenchmark/**"
+      - "server/**"
+      - "requirements*.txt"
+      - "results/exports/**"
+      - "results/reports/**"
+      - ".github/workflows/desktop.yml"
   push:
-    branches:
-      - prueba/electron
+    branches: [main]
     tags:
       - "desktop-v*"
+    paths:
+      - "desktop/**"
+      - "prebenchmark/**"
+      - "server/**"
+      - "requirements*.txt"
+      - "results/exports/**"
+      - "results/reports/**"
+      - ".github/workflows/desktop.yml"
+
+concurrency:
+  group: desktop-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
