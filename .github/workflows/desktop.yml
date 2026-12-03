@@ -5,7 +5,13 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - "desktop/**"
+      - "desktop/backend/**"
+      - "desktop/build/**"
+      - "desktop/electron/**"
+      - "desktop/scripts/**"
+      - "desktop/package.json"
+      - "desktop/package-lock.json"
+      - "desktop/electron-builder.yml"
       - "prebenchmark/**"
       - "server/**"
       - "requirements*.txt"
@@ -17,7 +23,13 @@ on:
     tags:
       - "desktop-v*"
     paths:
-      - "desktop/**"
+      - "desktop/backend/**"
+      - "desktop/build/**"
+      - "desktop/electron/**"
+      - "desktop/scripts/**"
+      - "desktop/package.json"
+      - "desktop/package-lock.json"
+      - "desktop/electron-builder.yml"
       - "prebenchmark/**"
       - "server/**"
       - "requirements*.txt"
