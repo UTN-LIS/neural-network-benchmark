@@ -281,6 +281,11 @@ python -m pytest -q
 
 The suite runs fully offline (in-memory datasets; no network required).
 
+GitHub Actions runs the same quality gate on every pull request to `main` and
+every push to `main` (`.github/workflows/ci.yml`: ruff, ruff format, mypy and
+pytest). The desktop installers are built separately by
+`.github/workflows/desktop.yml` only when relevant paths change.
+
 ## Docker (local deployment)
 
 A CPU-only image is provided for running the UI or the CLI on another machine
