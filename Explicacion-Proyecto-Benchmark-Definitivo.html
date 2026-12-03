@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Cómo funciona el benchmark definitivo — servidor FastAPI</title>
+<title>Cómo funciona el benchmark definitivo — servidor FastAPI y aplicación de escritorio</title>
 <style>
   :root {
     --ink: #1a1a1a;
@@ -175,8 +175,8 @@
 
 <div class="cover">
   <h1>neural-network-benchmark</h1>
-  <p class="subtitle">Del <code>prebenchmark</code> por consola al benchmark definitivo con FastAPI — cómo se entrenan corridas reales sin bloquear la interfaz</p>
-  <p class="meta">Informe técnico · Paquete <code>server/</code> · Reutilización del núcleo <code>prebenchmark/</code> · Estado: esqueleto funcional</p>
+  <p class="subtitle">Del <code>prebenchmark</code> por consola al benchmark definitivo: servidor FastAPI, aplicación de escritorio y distribución multiplataforma</p>
+  <p class="meta">Informe técnico · Paquete <code>server/</code> · App desktop Electron + sidecar Python · CI multiplataforma · Estado: aplicación web y de escritorio</p>
 </div>
 
 <div class="toc">
@@ -215,19 +215,32 @@
     <li><a href="#s8">Referencia de la API HTTP</a></li>
     <li><a href="#s9">El frontend: dos pestañas y un <code>EventSource</code></a></li>
     <li><a href="#s10">Decisiones, límites y tradeoffs</a></li>
-    <li><a href="#s11">Camino al benchmark definitivo</a></li>
-    <li><a href="#s12">Guía práctica: levantarlo, probarlo y extenderlo</a></li>
-    <li><a href="#s13">Resumen en diez ideas</a></li>
+    <li><a href="#s11">Aplicación de escritorio: Electron y el sidecar Python</a>
+      <ul class="sub">
+        <li><a href="#s11_1">11.1 Por qué Electron y no una reescritura</a></li>
+        <li><a href="#s11_2">11.2 El sidecar como motor separado</a></li>
+        <li><a href="#s11_3">11.3 La comunicación entre la ventana y el sidecar</a></li>
+        <li><a href="#s11_4">11.4 Datos, offline y seguridad</a></li>
+        <li><a href="#s11_5">11.5 Empaquetado y actualizaciones</a></li>
+        <li><a href="#s11_6">11.6 Integración continua y artefactos</a></li>
+        <li><a href="#s11_7">11.7 Límites y decisiones abiertas</a></li>
+      </ul>
+    </li>
+    <li><a href="#s12">Camino al benchmark definitivo</a></li>
+    <li><a href="#s13">Guía práctica: levantarlo, probarlo y extenderlo</a></li>
+    <li><a href="#s14">Resumen en doce ideas</a></li>
   </ol>
 </div>
 
 <p class="lead">
-Este documento explica la implementación del <b>esqueleto FastAPI</b> que convierte al
+Este documento explica la implementación del <b>servidor FastAPI</b> que convierte al
 <code>prebenchmark</code> —hasta ahora una herramienta de consola— en una aplicación con interfaz web.
 El foco está en una decisión concreta: <b>las corridas de entrenamiento se ejecutan en un hilo aparte</b>,
 de modo que el proceso HTTP y el componente principal de la página sigan respondiendo mientras PyTorch
 entrena. Además se detalla qué hace cada módulo de <code>server/</code> y cómo cada uno se apoya en la
-estructura que ya existía, sin duplicar el dominio.
+estructura que ya existía, sin duplicar el dominio. La sección 11 extiende el documento a la
+<b>aplicación de escritorio</b>: cómo Electron y un sidecar Python empaquetado llevan la misma
+aplicación a Windows, Linux y macOS, y cómo se construyen y distribuyen los artefactos.
 </p>
 
 <h2 id="s1">1. Qué se construyó y por qué</h2>
@@ -453,7 +466,7 @@ cada corrida vea exactamente el RNG que sembró, desde la primera hasta la últi
   tras otra. El estado <code>queued</code> existe justamente para eso, y el frontend muestra "Esperando al
   worker…" cuando todavía no arrancó. Para paralelizar barridos independientes hay que usar
   <b>procesos</b>, no hilos: cada proceso tiene su propio estado global de RNG. Eso queda fuera del
-  esqueleto actual y se discute en §11.
+  esqueleto actual y se discute en §12.
 </div>
 
 <p>
@@ -968,7 +981,7 @@ es que al recargar la página se pierde la tabla comparativa local.
     <tr>
       <td>Un solo worker de entrenamiento</td>
       <td>Los RNG son globales al proceso; dos corridas concurrentes romperían la reproducibilidad.</td>
-      <td>Las corridas se serializan. El paralelismo real requiere procesos (§11).</td>
+      <td>Las corridas se serializan. El paralelismo real requiere procesos (§12).</td>
     </tr>
     <tr>
       <td>Jobs en memoria</td>
@@ -1026,7 +1039,306 @@ es que al recargar la página se pierde la tabla comparativa local.
   latencia, el paso siguiente sería precargar en el <code>lifespan</code> o mover la resolución a un job.
 </div>
 
-<h2 id="s11">11. Camino al benchmark definitivo</h2>
+<h2 id="s11">11. Aplicación de escritorio: Electron y el sidecar Python</h2>
+
+<p>
+La aplicación web resolvió el uso interactivo, pero seguía dependiendo de que alguien instalara
+Python, las dependencias y ejecutara un servidor. Para llevarla a un aula el requisito cambia:
+descargar un instalador, ejecutarlo y usar la aplicación sin conocimientos técnicos, sin red y sin
+Docker. La solución no fue reescribir el sistema, sino <b>envolverlo</b>.
+</p>
+
+<div class="card">
+  <b>La idea en una frase.</b> Electron aporta la ventana y el ciclo de vida; un <i>sidecar</i>
+  Python empaquetado aporta el motor de entrenamiento y la API; la comunicación entre ambos es HTTP
+  sobre loopback, el mismo contrato que ya usaba el navegador.
+</div>
+
+<h3 id="s11_1">11.1 Por qué Electron y no una reescritura</h3>
+<p>
+Electron es un runtime de escritorio que combina <b>Chromium</b> —el motor del navegador— con
+<b>Node.js</b> —el proceso principal—. Permite construir una ventana nativa con HTML, CSS y
+JavaScript y empaquetar la aplicación para Windows, macOS y Linux. La ventaja no es “usar JavaScript”,
+sino reutilizar la interfaz web que ya existía y obtener una ventana propia, con instalador y sin
+depender de que el usuario abra un navegador.
+</p>
+<p>
+El dominio, sin embargo, es Python: PyTorch, scikit-learn, pandas, el runner y el store. Reescribirlo
+en JavaScript habría implicado perder ese ecosistema y duplicar la lógica. Por eso Electron se usa
+solo como <b>cáscara</b>: no entrena, no calcula métricas y no conoce el formato de las corridas.
+</p>
+
+<table>
+  <thead>
+    <tr><th>Alternativa</th><th>Ventaja</th><th>Costo</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Navegador + lanzador local</td>
+      <td>Mínimo esfuerzo; sin runtime extra.</td>
+      <td>No es una app con ventana propia; depende del navegador.</td>
+    </tr>
+    <tr>
+      <td>pywebview + Python en proceso</td>
+      <td>Ventana nativa y menos peso.</td>
+      <td>WebView distinto por sistema; menos control del ciclo de vida.</td>
+    </tr>
+    <tr>
+      <td>Tauri + sidecar</td>
+      <td>Shell más liviano.</td>
+      <td>Toolchain Rust; la parte Python sigue siendo un sidecar.</td>
+    </tr>
+    <tr>
+      <td><b>Electron + sidecar</b></td>
+      <td>Renderizado consistente, ecosistema maduro y reutilización total.</td>
+      <td>Dos runtimes y un instalador grande.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+El costo se acepta porque el objetivo es que el alumno no instale nada más. El instalador de Windows
+ronda los 300 MB y la aplicación instalada cerca de 1 GB: casi todo es PyTorch.
+</p>
+
+<h3 id="s11_2">11.2 El sidecar como motor separado</h3>
+<p>
+Un <b>sidecar</b> es un proceso auxiliar que corre junto a la aplicación principal, comparte su ciclo
+de vida y le presta un servicio especializado. No es un servidor remoto ni un servicio que el usuario
+instale por separado: es una parte más de la aplicación, pero en un proceso distinto.
+</p>
+<p>
+En este proyecto el sidecar es un ejecutable generado con <b>PyInstaller</b> en modo <i>onedir</i>.
+Adentro lleva el intérprete de Python, PyTorch, FastAPI/uvicorn, el paquete <code>prebenchmark</code>,
+la UI estática, los datasets canónicos y los exports de referencia. El usuario no necesita Python
+instalado.
+</p>
+
+<div class="flow">Electron inicia
+  → elige un puerto libre en 127.0.0.1
+  → lanza el sidecar con el directorio de datos y el puerto
+  → el sidecar siembra datasets y exports, y arranca uvicorn
+  → Electron espera /api/health
+  → abre la ventana principal
+  → al cerrar la ventana pide el apagado por stdin
+  → uvicorn termina y el proceso Python muere</div>
+
+<table>
+  <thead>
+    <tr><th>Componente</th><th>Responsabilidad</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Proceso principal de Electron</td><td>Ventana, menú, splash, instancia única y ciclo de vida del sidecar.</td></tr>
+    <tr><td>BrowserWindow</td><td>Chromium que carga la UI y ejecuta el JavaScript del cliente.</td></tr>
+    <tr><td>Sidecar</td><td>Proceso Python que sirve la API y ejecuta el entrenamiento.</td></tr>
+    <tr><td>uvicorn + FastAPI</td><td>Servidor HTTP local que expone los endpoints.</td></tr>
+    <tr><td>Store en disco</td><td>Persistencia de corridas, configuración, decisiones y evidencia.</td></tr>
+  </tbody>
+</table>
+
+<p>
+El sidecar no queda como demonio: vive y muere con la aplicación. Electron mantiene abierto un pipe
+de entrada estándar; cuando la ventana se cierra, escribe una orden de apagado. Si Electron se cae,
+el pipe se cierra y el sidecar también termina. Ese detalle evita procesos huérfanos y servidores
+olvidados consumiendo CPU.
+</p>
+
+<h3 id="s11_3">11.3 La comunicación entre la ventana y el sidecar</h3>
+<p>
+La ventana no usa IPC de Electron ni memoria compartida: carga <code>http://127.0.0.1:&lt;puerto&gt;</code>
+y desde ahí usa la misma API relativa que usaba el navegador. El sidecar es, a los ojos de la UI, un
+servidor web normal.
+</p>
+<table>
+  <thead>
+    <tr><th>Canal</th><th>Uso</th><th>Por qué</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>HTTP request/response</td>
+      <td>Configuración, health, historial, evidencia y control de corridas.</td>
+      <td>Reutiliza el contrato existente y es fácil de probar.</td>
+    </tr>
+    <tr>
+      <td>SSE (<code>EventSource</code>)</td>
+      <td>Progreso por época y eventos de la corrida.</td>
+      <td>Flujo unidireccional, nativo del navegador y con reconexión.</td>
+    </tr>
+    <tr>
+      <td>stdin del sidecar</td>
+      <td>Orden de apagado.</td>
+      <td>Un canal simple y confiable para el ciclo de vida.</td>
+    </tr>
+  </tbody>
+</table>
+<p>
+El puerto se elige en cada arranque, así que no hay conflictos con otros servicios. Antes de mostrar
+la ventana, Electron espera a que <code>/api/health</code> responda; mientras tanto se muestra un
+splash. Esa espera es necesaria porque importar PyTorch tarda unos segundos.
+</p>
+<p>
+La seguridad se apoya en tres decisiones: el servidor escucha solo en loopback, la ventana tiene
+<code>contextIsolation</code> y <code>sandbox</code> habilitados, y no existe integración de Node en
+el renderer. La UI no puede leer archivos ni ejecutar procesos; solo hablar HTTP con el sidecar.
+</p>
+
+<h3 id="s11_4">11.4 Datos, offline y seguridad</h3>
+<p>
+La aplicación instalada no escribe en su directorio de instalación —que puede ser de solo lectura— ni
+en el perfil roaming de Windows. El sidecar cambia su directorio de trabajo a una carpeta por usuario
+antes de arrancar, de modo que las rutas relativas del dominio (<code>results/</code>,
+<code>.cache/</code>) siguen funcionando sin cambios.
+</p>
+<table>
+  <thead>
+    <tr><th>Sistema</th><th>Directorio de datos</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Windows</td><td><code>%LOCALAPPDATA%\Neural Network Benchmark\benchmark</code></td></tr>
+    <tr><td>macOS</td><td><code>~/Library/Application Support/Neural Network Benchmark/benchmark</code></td></tr>
+    <tr><td>Linux</td><td><code>~/.config/Neural Network Benchmark/benchmark</code></td></tr>
+  </tbody>
+</table>
+<p>
+Adentro conviven las corridas de la UI (<code>results/ui-runs</code>), los exports y reportes de
+referencia, y el caché de datasets. Para que la aplicación funcione <b>offline</b>, los seis datasets
+canónicos se versionan con el proyecto y se copian en el primer arranque; los exports y reportes de
+las suites también se siembran una vez. En runtime no hay descargas ni llamadas a UCI/OpenML.
+</p>
+<div class="card ok">
+  <b>Actualizar la app no borra el trabajo.</b> Reinstalar reemplaza el programa, no la carpeta de
+  datos. Las corridas sobreviven. El respaldo es copiar <code>benchmark/results</code>.
+</div>
+
+<h3 id="s11_5">11.5 Empaquetado y actualizaciones</h3>
+<p>
+La aplicación instalada es una <b>foto congelada</b> del repositorio en el momento del build. No lee
+una rama, no hace <code>git pull</code> y no compila Python en la máquina del usuario. Esa decisión es
+la que permite que funcione sin Python instalado, pero también la que define cómo se actualiza.
+</p>
+<div class="card warn">
+  <b>Mergear a <code>main</code> no actualiza la app instalada.</b> El cambio llega recién cuando se
+  recompila el sidecar, se genera un instalador nuevo y el usuario lo instala. La app no “apunta” a
+  ninguna rama.
+</div>
+<p>El ciclo de una actualización es:</p>
+<ol>
+  <li>Cambiar el código y validarlo con la suite de tests.</li>
+  <li>Recompilar el sidecar con PyInstaller.</li>
+  <li>Volver a empaquetar con electron-builder (Windows, macOS o Linux).</li>
+  <li>Distribuir el artefacto y reinstalar. Los datos del usuario se conservan.</li>
+</ol>
+<table>
+  <thead>
+    <tr><th>Cambio</th><th>¿Recompilar sidecar?</th><th>¿Reinstalar app?</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Python, backend o UI</td><td>Sí</td><td>Sí</td></tr>
+    <tr><td>Shell de Electron (ventana, splash, menú)</td><td>No</td><td>Sí</td></tr>
+    <tr><td>Datos de corridas del usuario</td><td>No</td><td>No</td></tr>
+    <tr><td>Datasets o exports bundleados</td><td>Sí</td><td>Sí</td></tr>
+  </tbody>
+</table>
+<p>
+Cada release debe subir la versión de la aplicación; el nombre del artefacto la incluye y así se
+distingue un build de otro. Hoy <b>no hay auto-update</b>: la distribución es manual (USB, red interna
+o descarga desde la página de Actions). Automatizarlo requeriría <code>electron-updater</code> y un
+feed de releases; en macOS además exige firmar y notarizar. Para un aula, la distribución manual
+suele ser más confiable.
+</p>
+
+<h3 id="s11_6">11.6 Integración continua y artefactos</h3>
+<p>
+El repositorio incluye un workflow de <b>GitHub Actions</b> que construye la aplicación en los tres
+sistemas operativos. Quedó integrado en <code>main</code> y se dispara en pull requests y merges a
+<code>main</code> cuando cambian los insumos del build (código, dependencias, datasets, exports o el
+propio workflow), además de tags <code>desktop-v*</code> y ejecución manual. También cancela corridas
+anteriores del mismo ref para no acumular builds obsoletos. La matriz no es decorativa: cada job
+compila el sidecar en su propio sistema, porque PyInstaller no cross-compila.
+</p>
+<table>
+  <thead>
+    <tr><th>Runner</th><th>Artefactos</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Windows x64</td><td>Instalador NSIS + ZIP portable</td></tr>
+    <tr><td>Linux x64</td><td>AppImage + paquete deb</td></tr>
+    <tr><td>macOS Apple Silicon</td><td>DMG + ZIP</td></tr>
+  </tbody>
+</table>
+<p>
+macOS Intel queda fuera de la matriz porque <code>torch 2.14.1</code> ya no publica wheels x86_64 para
+macOS; la limitación es del stack, no del empaquetado. En cada job el pipeline hace, en orden:
+instalar PyTorch CPU, instalar las dependencias del servidor y PyInstaller, preparar los datasets,
+compilar el sidecar, ejecutar un <b>smoke test congelado</b>, instalar las dependencias de Electron,
+empaquetar y subir los artefactos.
+</p>
+<p>
+El repositorio tiene además un workflow de calidad, <code>ci.yml</code>, que corre en cada pull request
+y push a <code>main</code>: lint y formato con <code>ruff</code>, chequeo de tipos con <code>mypy</code>
+y la suite completa de <code>pytest</code>. Es liviano —un solo runner Linux— y funciona como puerta de
+entrada; el workflow de escritorio es el que valida el empaquetado en los tres sistemas.
+</p>
+<div class="card ok">
+  <b>El smoke test es la verificación clave.</b> Levanta el ejecutable ya empaquetado, consulta
+  <code>/api/health</code> y entrena <b>una época real</b> por HTTP. Eso valida lo que los tests
+  unitarios no pueden: que PyTorch, FastAPI y el runner funcionen fuera del entorno virtual y en cada
+  sistema operativo. Si el smoke test falla, el instalador no se genera.
+</div>
+<p>
+El workflow de escritorio <b>construye</b>, no distribuye ni actualiza instalaciones. Los artefactos se
+descargan desde la corrida y expiran según la retención de Actions (90 días por defecto); no se
+publican como GitHub Release y no están firmados. La suite de tests se amplió durante esta etapa para
+cubrir la mejor configuración completa y el título de la interfaz; el workflow <code>ci</code> la
+ejecuta en cada PR y el smoke test del CI de escritorio la complementa con una prueba de integración
+real sobre el binario congelado.
+</p>
+
+<h3 id="s11_7">11.7 Límites y decisiones abiertas</h3>
+<table>
+  <thead>
+    <tr><th>Límite</th><th>Consecuencia</th><th>Mitigación / siguiente paso</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Binarios sin firmar</td>
+      <td>SmartScreen en Windows; Gatekeeper en macOS.</td>
+      <td>Firma Authenticode y notarización, o whitelisting institucional.</td>
+    </tr>
+    <tr>
+      <td>Instalador grande (≈300 MB; ≈1 GB instalado)</td>
+      <td>Descarga lenta si se hace por internet.</td>
+      <td>Distribuir por USB o red interna.</td>
+    </tr>
+    <tr>
+      <td>Sin auto-update</td>
+      <td>Actualizar exige reinstalar.</td>
+      <td><code>electron-updater</code> + GitHub Releases, con firma en macOS.</td>
+    </tr>
+    <tr>
+      <td>Un solo worker</td>
+      <td>Las corridas se serializan.</td>
+      <td>Es una decisión de reproducibilidad; el paralelismo real requiere procesos.</td>
+    </tr>
+    <tr>
+      <td>macOS Intel no soportado</td>
+      <td>No hay build para Intel.</td>
+      <td>Depende de una versión de PyTorch con wheels x86_64.</td>
+    </tr>
+    <tr>
+      <td>Sin autenticación</td>
+      <td>No debe exponerse a la red.</td>
+      <td>Uso local o reverse proxy con auth si se centraliza.</td>
+    </tr>
+  </tbody>
+</table>
+<div class="card">
+  <b>Lo que no cambia.</b> La app de escritorio no reemplaza el modelo: ejecuta el mismo servidor y el
+  mismo núcleo <code>prebenchmark</code>. Electron solo cambia <i>dónde</i> se muestra la interfaz y
+  <i>cómo</i> se distribuye; la evidencia, el store y la reproducibilidad siguen siendo los mismos.
+</div>
+
+<h2 id="s12">12. Camino al benchmark definitivo</h2>
 
 <p>
 El esqueleto ya demuestra el patrón completo: HTTP → validación de dominio → job → hilo → SSE → store.
@@ -1063,7 +1375,7 @@ Ordenado por impacto:
   resultados comparables.
 </div>
 
-<h2 id="s12">12. Guía práctica: levantarlo, probarlo y extenderlo</h2>
+<h2 id="s13">13. Guía práctica: levantarlo, probarlo y extenderlo</h2>
 
 <h3>Levantar la aplicación</h3>
 <pre><code>pip install -r requirements-server.txt
@@ -1099,7 +1411,7 @@ un store temporal, que es exactamente para lo que existe la fábrica.
 $env:PREBENCHMARK_UI_EXPERIMENT = "ui-exploratory-2"
 python -m uvicorn server.app:app --reload</code></pre>
 
-<h2 id="s13">13. Resumen en diez ideas</h2>
+<h2 id="s14">14. Resumen en doce ideas</h2>
 
 <ol>
   <li>El servidor es una <b>fachada</b> sobre <code>prebenchmark</code>; no un segundo sistema.</li>
@@ -1115,14 +1427,20 @@ python -m uvicorn server.app:app --reload</code></pre>
   <li>El set de prueba queda reservado salvo pedido explícito y marcado como tal.</li>
   <li>La UI escribe en <code>results/ui-runs</code>, aislada de la evidencia de las suites.</li>
   <li>La evidencia no se hardcodea: se deriva de las corridas reales, con umbrales relativos al dataset.</li>
+  <li>La app de escritorio es un <b>shell Electron</b> que arranca un <b>sidecar Python empaquetado</b>;
+  no reescribe el dominio ni duplica la lógica de entrenamiento.</li>
+  <li>El instalador es una <b>foto congelada</b> del repositorio: actualizar exige recompilar el
+  sidecar y el instalador; el CI produce los artefactos por sistema operativo, pero no actualiza a
+  los usuarios.</li>
 </ol>
 
 <hr>
 <p class="note">
-Documento generado a partir del código de <code>server/</code> y de los contratos públicos de
-<code>prebenchmark/</code>. Las rutas, nombres de funciones, límites (<code>MAX_RETAINED_JOBS = 50</code>,
-<code>MAX_RETAINED_EVENTS = 2000</code>), defaults y estados descriptos corresponden a la implementación
-actual del esqueleto.
+Documento generado a partir del código de <code>server/</code>, de los contratos públicos de
+<code>prebenchmark/</code> y de la capa de escritorio en <code>desktop/</code>. Las rutas, límites
+(<code>MAX_RETAINED_JOBS = 50</code>, <code>MAX_RETAINED_EVENTS = 2000</code>), defaults y estados
+descriptos corresponden a la implementación actual; la sección 11 describe el empaquetado y el CI sin
+reproducir el código de la aplicación de escritorio.
 </p>
 
 </body>
