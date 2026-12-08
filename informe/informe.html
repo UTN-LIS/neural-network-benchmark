@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Informe de Prácticas Profesionales Supervisadas — Sistema de experimentación y benchmark de redes neuronales</title>
+<style>
+  @page { size: A4; margin: 18mm 17mm 20mm 17mm; }
+  @page :first { margin: 0; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 10.4pt;
+    line-height: 1.56;
+    color: #1F2933;
+  }
+  h1, h2, h3, h4, .sans { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+  h1 {
+    font-size: 20pt;
+    line-height: 1.15;
+    color: #12304A;
+    border-bottom: 2.2px solid #2A7F7F;
+    padding-bottom: 7px;
+    margin: 0 0 16px 0;
+    break-before: page;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+  h1.nobreak { break-before: avoid; }
+  h1 .num {
+    display: inline-block;
+    min-width: 30px;
+    color: #2A7F7F;
+    font-weight: 800;
+  }
+  h2 {
+    font-size: 12.6pt;
+    color: #12304A;
+    margin: 17px 0 6px 0;
+    font-weight: 700;
+    break-after: avoid;
+  }
+  h2 .num { color: #2A7F7F; margin-right: 5px; }
+  h3 {
+    font-size: 10.8pt;
+    color: #1B4A5A;
+    margin: 12px 0 4px 0;
+    font-weight: 700;
+    break-after: avoid;
+  }
+  p { margin: 0 0 8px 0; text-align: justify; hyphens: auto; }
+  ul, ol { margin: 0 0 9px 0; padding-left: 18px; }
+  li { margin-bottom: 4px; text-align: justify; }
+  strong { color: #102A3F; }
+  em { color: #243447; }
+  a { color: #1B5E6B; text-decoration: none; }
+
+  /* ---------- Cover ---------- */
+  .cover {
+    width: 210mm; height: 297mm;
+    box-sizing: border-box;
+    margin: 0; padding: 28mm 23mm 22mm 23mm;
+    background: linear-gradient(145deg, #0C2033 0%, #12304A 52%, #1A4A59 100%);
+    color: #FFFFFF;
+    position: relative;
+    overflow: hidden;
+    break-after: page;
+  }
+  .cover .ring {
+    position: absolute; border-radius: 50%; border: 1px solid rgba(255,255,255,0.10);
+  }
+  .cover .ring.r1 { width: 520px; height: 520px; right: -190px; top: -130px; }
+  .cover .ring.r2 { width: 380px; height: 380px; right: -100px; top: -60px; border-color: rgba(217,154,78,0.25); }
+  .cover .ring.r3 { width: 300px; height: 300px; left: -160px; bottom: -110px; border-color: rgba(255,255,255,0.08); }
+  .cover .kicker {
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 9.5pt; letter-spacing: 2.4px; text-transform: uppercase;
+    color: #D99A4E; font-weight: 600; margin-bottom: 12mm;
+  }
+  .cover h1 {
+    border: none; color: #FFFFFF; font-size: 33pt; line-height: 1.12;
+    margin: 0 0 8mm 0; padding: 0; break-before: avoid; font-weight: 700;
+    letter-spacing: -0.7px;
+  }
+  .cover .subtitle {
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 13.2pt; line-height: 1.45; color: #C8D7E2; max-width: 150mm;
+    margin-bottom: 16mm; font-weight: 300;
+  }
+  .cover .rule { width: 44mm; height: 3px; background: #D99A4E; margin-bottom: 14mm; }
+  .cover .meta {
+    position: absolute; left: 23mm; right: 23mm; bottom: 24mm;
+    font-family: "Segoe UI", Arial, sans-serif; font-size: 9.3pt; color: #C8D7E2;
+    display: flex; justify-content: space-between; align-items: flex-end;
+    border-top: 1px solid rgba(255,255,255,0.18); padding-top: 6mm;
+  }
+  .cover .meta strong { color: #FFFFFF; display: block; font-size: 10.2pt; margin-bottom: 2px; }
+  .cover .badge {
+    display: inline-block; font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 8.4pt; letter-spacing: 1.2px; text-transform: uppercase;
+    border: 1px solid rgba(255,255,255,0.35); color: #E8F0F6;
+    padding: 3px 9px; border-radius: 2px;
+  }
+
+  /* ---------- Front matter ---------- */
+  .frontmatter { break-before: page; }
+  .frontmatter p { margin-bottom: 6.5px; }
+  .lead { font-size: 11.0pt; line-height: 1.56; color: #26394A; }
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    margin: 14px 0 16px 0;
+  }
+  .kpi {
+    background: #F1F6F6; border-top: 3px solid #2A7F7F;
+    padding: 8px 9px 9px 9px; break-inside: avoid;
+  }
+  .kpi .v { font-family: "Segoe UI", Arial, sans-serif; font-size: 18pt; font-weight: 700; color: #12304A; line-height: 1; }
+  .kpi .l { font-family: "Segoe UI", Arial, sans-serif; font-size: 7.8pt; color: #4A5C6D; margin-top: 4px; line-height: 1.3; }
+  .keywords {
+    font-family: "Segoe UI", Arial, sans-serif; font-size: 8.6pt; color: #4A5C6D;
+    margin-top: 8px; text-align: left;
+  }
+
+  /* ---------- TOC ---------- */
+  .toc { break-before: page; }
+  .toc h1 { break-before: avoid; }
+  .toc ol { list-style: none; margin: 0; padding: 0; }
+  .toc li {
+    display: flex; align-items: baseline; gap: 5px;
+    font-family: "Segoe UI", Arial, sans-serif; font-size: 8.35pt;
+    line-height: 1.16;
+    margin: 0 0 1.1px 0; color: #26394A;
+  }
+  .toc li.lvl1 { font-weight: 700; font-size: 8.95pt; margin-top: 3.4px; color: #12304A; }
+  .toc li.lvl2 { padding-left: 14px; }
+  .toc .dots { flex: 1; border-bottom: 1px dotted #AAB6C4; margin: 0 4px; position: relative; top: -3px; }
+  .toc .pg { font-variant-numeric: tabular-nums; color: #2A7F7F; font-weight: 600; min-width: 16px; text-align: right; }
+
+  /* ---------- Typography blocks ---------- */
+  .callout {
+    background: #F1F6F6; border-left: 4px solid #2A7F7F;
+    padding: 9px 12px 9px 12px; margin: 10px 0 13px 0;
+    font-size: 9.7pt; line-height: 1.5; break-inside: avoid;
+  }
+  .callout.warn { background: #FBF4EA; border-left-color: #D99A4E; }
+  .callout.neutral { background: #F4F7FA; border-left-color: #12304A; }
+  .callout .label {
+    display: block; font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 7.8pt; letter-spacing: 1.2px; text-transform: uppercase;
+    font-weight: 700; color: #2A7F7F; margin-bottom: 3px;
+  }
+  .callout.warn .label { color: #A96A1E; }
+  .callout.neutral .label { color: #12304A; }
+  .callout p:last-child { margin-bottom: 0; }
+
+  table {
+    width: 100%; border-collapse: collapse;
+    font-family: "Segoe UI", Arial, sans-serif; font-size: 8.5pt; line-height: 1.38;
+    margin: 10px 0 6px 0;
+  }
+  thead { background: #12304A; color: #FFFFFF; }
+  th { text-align: left; padding: 5px 6px; font-weight: 600; vertical-align: bottom; }
+  td { padding: 4.2px 6px; border-bottom: 0.5px solid #D8DEE6; vertical-align: top; }
+  tbody tr:nth-child(even) { background: #F4F7FA; }
+  tr { break-inside: avoid; }
+  .num-cell { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .center { text-align: center; }
+  .caption {
+    font-family: "Segoe UI", Arial, sans-serif; font-size: 8.2pt; color: #5A6B7B;
+    margin: 0 0 14px 0; line-height: 1.35;
+  }
+  .caption b { color: #26394A; }
+  table.compact { font-size: 8.05pt; }
+  table.compact th { padding: 4px 5px; }
+  table.compact td { padding: 3.2px 5px; }
+  figure { margin: 12px 0 6px 0; break-inside: avoid; }
+  figure img { width: 100%; display: block; }
+  figcaption {
+    font-family: "Segoe UI", Arial, sans-serif; font-size: 8.2pt; color: #5A6B7B;
+    margin-top: 5px; line-height: 1.35;
+  }
+  figcaption b { color: #26394A; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .avoid { break-inside: avoid; }
+
+  /* ---------- Diagrams ---------- */
+  .flow {
+    display: flex; align-items: stretch; gap: 5px; margin: 12px 0 10px 0;
+    font-family: "Segoe UI", Arial, sans-serif; break-inside: avoid;
+  }
+  .flow .step {
+    flex: 1; background: #F1F6F6; border: 1px solid #CFE0E0;
+    padding: 7px 6px; text-align: center; position: relative;
+  }
+  .flow .step b { display: block; color: #12304A; font-size: 8.8pt; }
+  .flow .step span { display: block; color: #5A6B7B; font-size: 7.4pt; margin-top: 2px; }
+  .flow .arrow {
+    align-self: center; color: #2A7F7F; font-size: 14pt; line-height: 1; flex: 0 0 10px; text-align: center;
+  }
+  .diagram {
+    border: 1px solid #CFD8E2; background: #FAFBFC; padding: 12px;
+    margin: 12px 0 8px 0; break-inside: avoid;
+    font-family: "Segoe UI", Arial, sans-serif;
+  }
+  .diagram .row { display: flex; gap: 10px; align-items: stretch; }
+  .diagram .box {
+    flex: 1; background: #FFFFFF; border: 1px solid #C7D2DE; padding: 8px 9px;
+    font-size: 8.3pt; color: #33475B; line-height: 1.35;
+  }
+  .diagram .box b { display: block; color: #12304A; font-size: 9pt; margin-bottom: 2px; }
+  .diagram .box.accent { border-color: #2A7F7F; background: #F1F6F6; }
+  .diagram .conn { text-align: center; color: #2A7F7F; font-size: 8pt; margin: 5px 0; }
+  .diagram .label { font-size: 7.8pt; color: #5A6B7B; margin-top: 8px; }
+
+  .tag {
+    display: inline-block; font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 7.2pt; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase;
+    padding: 1px 6px; border-radius: 2px; vertical-align: 1px;
+  }
+  .tag.ok { background: #DDEEEA; color: #1D5C55; }
+  .tag.partial { background: #F6E7CF; color: #8C5A18; }
+  .tag.no { background: #F2DADA; color: #8A3030; }
+
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8.8pt;
+    background: #F1F6F6;
+    color: #1B4A5A;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+  .small { font-size: 9.2pt; color: #4A5C6D; }
+  .no-break { break-inside: avoid; }
+  .endnote {
+    font-size: 8.4pt; color: #5A6B7B; border-top: 1px solid #D8DEE6;
+    padding-top: 7px; margin-top: 12px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<section class="cover">
+  <div class="ring r1"></div>
+  <div class="ring r2"></div>
+  <div class="ring r3"></div>
+  <div class="kicker">Prácticas Profesionales Supervisadas · Informe final</div>
+  <h1>Sistema de experimentación y benchmark de redes neuronales</h1>
+  <div class="rule"></div>
+  <div class="subtitle">Diseño, implementación y resultados de una infraestructura reproducible para comparar configuraciones de entrenamiento, desde la consola hasta una aplicación web y de escritorio.</div>
+  <div class="badge">Documento técnico · Versión 1.0</div>
+  <div class="meta">
+    <div>
+      <strong>Línea de trabajo</strong>
+      Ingeniería de software para experimentación científica
+    </div>
+    <div style="text-align:right">
+      <strong>Diciembre 2026</strong>
+      Análisis de decisiones, desviaciones y resultados
+    </div>
+  </div>
+</section>
+
+<!-- ============ RESUMEN ============ -->
+<section class="frontmatter">
+  <h1 class="nobreak">Resumen ejecutivo</h1>
+  <p class="lead">Este informe documenta el trabajo realizado durante las Prácticas Profesionales Supervisadas: el diseño, la implementación y la puesta en marcha de una infraestructura experimental para comparar configuraciones de redes neuronales de forma ordenada, reproducible y trazable. El objeto del trabajo no fue construir una red neuronal nueva, sino el laboratorio que la rodea: el conjunto de mecanismos que permiten registrar qué se va a probar, ejecutarlo bajo condiciones controladas, conservar la evidencia, analizarla estadísticamente y comunicar los resultados.</p>
+
+  <p>El punto de partida fueron tres scripts monolíticos que entrenaban un perceptrón multicapa sobre distintos datasets, imprimían métricas en pantalla y no conservaban resultados estructurados. Esa forma de trabajar impedía comparar configuraciones, repetir un experimento con garantías y auditar de dónde provenía cada número. La respuesta fue reconstruir el pipeline como un sistema con etapas explícitas —registro, ejecución, comparación, agregación, exportación y análisis— y con una regla de diseño central: cada resultado debe poder rastrearse hasta la configuración exacta y la versión exacta del dataset que lo produjeron.</p>
+
+  <p>El trabajo atravesó dos grandes etapas. La primera, denominada <strong>Pre-Benchmark</strong>, construyó el núcleo experimental por línea de comandos: un espacio de 36 configuraciones (3 funciones de activación × 2 optimizadores × 3 tasas de aprendizaje × 2 inicializaciones), validación metodológica en tres estados, persistencia inmutable, protocolo multi-semilla, comparación contra línea base y un informe estadístico autocontenido. La segunda, denominada <strong>Benchmark definitivo</strong>, convirtió ese núcleo en una aplicación interactiva: un servidor HTTP que ejecuta entrenamientos en un hilo separado para no congelar la interfaz, un frontend sin etapa de compilación, y una aplicación de escritorio basada en Electron con un sidecar de Python empaquetado para su distribución multiplataforma.</p>
+
+  <div class="kpi-grid">
+    <div class="kpi"><div class="v">36</div><div class="l">configuraciones en el espacio experimental</div></div>
+    <div class="kpi"><div class="v">5</div><div class="l">semillas fijas por configuración</div></div>
+    <div class="kpi"><div class="v">720</div><div class="l">corridas completadas en tres suites</div></div>
+    <div class="kpi"><div class="v">280</div><div class="l">casos de prueba automatizados</div></div>
+  </div>
+
+  <p>Los resultados se organizaron en tres suites definitivas: <em>wine_quality</em> (360 corridas, con y sin balanceo de clases), <em>satimage</em> (180 corridas) y <em>vehicle</em> (180 corridas). Las 720 corridas finalizaron correctamente; las advertencias registradas provienen de combinaciones metodológicamente riesgosas, no de fallos de ejecución. El análisis permitió observar que no existe una configuración universalmente superior: el mejor rendimiento depende del dataset, y familias como SGD con tasa de aprendizaje 0,001 muestran problemas sistemáticos de convergencia. Tanh aparece como la activación con mejor F1 macro medio en los tres datasets, aunque esa señal es descriptiva y no reemplaza la comparación controlada de funciones de activación, que quedó pendiente.</p>
+
+  <p>El informe presta especial atención a las <strong>desviaciones entre lo planificado y lo implementado</strong>. Las principales son tres: la fase de comparación de funciones de activación no se implementó y en su lugar quedaron un módulo de corrida individual y un módulo de evidencia de las suites completas; los datasets de la primera prueba exploratoria no son los del benchmark definitivo, ya que solo <em>wine_quality</em> se conservó y se incorporaron <em>satimage</em> y <em>vehicle</em>; y el alcance se amplió con una interfaz web y una aplicación de escritorio que no estaban previstas en el diseño original. Estas decisiones se analizan como adaptaciones conscientes, con su justificación técnica y sus consecuencias. <span class="keywords"><strong>Palabras clave:</strong> benchmark de redes neuronales · reproducibilidad · experimentación controlada · perceptrón multicapa · FastAPI · Electron · análisis estadístico · trazabilidad.</span></p>
+</section>
+
+<!-- ============ TOC ============ -->
+<section class="toc">
+  <h1 class="nobreak">Índice</h1>
+  <ol>
+    <li class="lvl1"><span class="t">1. Introducción y contexto</span><span class="dots"></span><span class="pg" data-find="1. Introducción y contexto">4</span></li>
+    <li class="lvl2"><span class="t">1.1 Motivación y problema</span><span class="dots"></span><span class="pg" data-find="1.1 Motivación y problema">4</span></li>
+    <li class="lvl2"><span class="t">1.2 Objetivos</span><span class="dots"></span><span class="pg" data-find="1.2 Objetivos">4</span></li>
+    <li class="lvl2"><span class="t">1.3 Enfoque metodológico y fuentes</span><span class="dots"></span><span class="pg" data-find="1.3 Enfoque metodológico y fuentes">4</span></li>
+    <li class="lvl2"><span class="t">1.4 Organización del informe</span><span class="dots"></span><span class="pg" data-find="1.4 Organización del informe">5</span></li>
+
+    <li class="lvl1"><span class="t">2. Análisis previo a la implementación</span><span class="dots"></span><span class="pg" data-find="2. Análisis previo a la implementación">6</span></li>
+    <li class="lvl2"><span class="t">2.1 Refinamiento progresivo y preguntas de diseño</span><span class="dots"></span><span class="pg" data-find="2.1 Refinamiento progresivo y preguntas de diseño">6</span></li>
+    <li class="lvl2"><span class="t">2.2 Variables del experimento</span><span class="dots"></span><span class="pg" data-find="2.2 Variables del experimento">6</span></li>
+    <li class="lvl2"><span class="t">2.3 Métricas y condiciones de validez</span><span class="dots"></span><span class="pg" data-find="2.3 Métricas y condiciones de validez">7</span></li>
+    <li class="lvl2"><span class="t">2.4 Filtrado de combinaciones</span><span class="dots"></span><span class="pg" data-find="2.4 Filtrado de combinaciones">8</span></li>
+    <li class="lvl2"><span class="t">2.5 Criterios de selección de datasets</span><span class="dots"></span><span class="pg" data-find="2.5 Criterios de selección de datasets">9</span></li>
+    <li class="lvl2"><span class="t">2.6 Plan de dos fases y primeras desviaciones</span><span class="dots"></span><span class="pg" data-find="2.6 Plan de dos fases y primeras desviaciones">10</span></li>
+
+    <li class="lvl1"><span class="t">3. Arquitectura y protocolo experimental</span><span class="dots"></span><span class="pg" data-find="3. Arquitectura y protocolo experimental">11</span></li>
+    <li class="lvl2"><span class="t">3.1 Principios de diseño</span><span class="dots"></span><span class="pg" data-find="3.1 Principios de diseño">11</span></li>
+    <li class="lvl2"><span class="t">3.2 Modelo conceptual del experimento</span><span class="dots"></span><span class="pg" data-find="3.2 Modelo conceptual del experimento">11</span></li>
+    <li class="lvl2"><span class="t">3.3 Pipeline de seis etapas</span><span class="dots"></span><span class="pg" data-find="3.3 Pipeline de seis etapas">12</span></li>
+    <li class="lvl2"><span class="t">3.4 Persistencia, trazabilidad e inmutabilidad</span><span class="dots"></span><span class="pg" data-find="3.4 Persistencia, trazabilidad e inmutabilidad">13</span></li>
+    <li class="lvl2"><span class="t">3.5 Protocolo experimental definitivo</span><span class="dots"></span><span class="pg" data-find="3.5 Protocolo experimental definitivo">14</span></li>
+    <li class="lvl2"><span class="t">3.6 De la consola a la aplicación</span><span class="dots"></span><span class="pg" data-find="3.6 De la consola a la aplicación">14</span></li>
+
+    <li class="lvl1"><span class="t">4. Fase Pre-Benchmark</span><span class="dots"></span><span class="pg" data-find="4. Fase Pre-Benchmark">16</span></li>
+    <li class="lvl2"><span class="t">4.1 Punto de partida y decisión de reconstruir</span><span class="dots"></span><span class="pg" data-find="4.1 Punto de partida y decisión de reconstruir">16</span></li>
+    <li class="lvl2"><span class="t">4.2 Decisiones metodológicas centrales</span><span class="dots"></span><span class="pg" data-find="4.2 Decisiones metodológicas centrales">16</span></li>
+    <li class="lvl2"><span class="t">4.3 Flujo de experimentación y análisis</span><span class="dots"></span><span class="pg" data-find="4.3 Flujo de experimentación y análisis">18</span></li>
+    <li class="lvl2"><span class="t">4.4 Resultados de la suite wine_quality</span><span class="dots"></span><span class="pg" data-find="4.4 Resultados de la suite wine_quality">18</span></li>
+
+    <li class="lvl1"><span class="t">5. Benchmark definitivo: aplicación y escritorio</span><span class="dots"></span><span class="pg" data-find="5. Benchmark definitivo: aplicación y escritorio">21</span></li>
+    <li class="lvl2"><span class="t">5.1 Motivación y alcance de la extensión</span><span class="dots"></span><span class="pg" data-find="5.1 Motivación y alcance de la extensión">21</span></li>
+    <li class="lvl2"><span class="t">5.2 El problema de concurrencia y su solución</span><span class="dots"></span><span class="pg" data-find="5.2 El problema de concurrencia y su solución">21</span></li>
+    <li class="lvl2"><span class="t">5.3 Un solo worker como decisión de reproducibilidad</span><span class="dots"></span><span class="pg" data-find="5.3 Un solo worker como decisión de reproducibilidad">22</span></li>
+    <li class="lvl2"><span class="t">5.4 Reutilización del dominio y extensión mínima</span><span class="dots"></span><span class="pg" data-find="5.4 Reutilización del dominio y extensión mínima">22</span></li>
+    <li class="lvl2"><span class="t">5.5 Interfaz, evidencia y comparación de suites</span><span class="dots"></span><span class="pg" data-find="5.5 Interfaz, evidencia y comparación de suites">23</span></li>
+    <li class="lvl2"><span class="t">5.6 Aplicación de escritorio y distribución</span><span class="dots"></span><span class="pg" data-find="5.6 Aplicación de escritorio y distribución">24</span></li>
+    <li class="lvl2"><span class="t">5.7 Calidad, pruebas e integración continua</span><span class="dots"></span><span class="pg" data-find="5.7 Calidad, pruebas e integración continua">25</span></li>
+
+    <li class="lvl1"><span class="t">6. Resultados del benchmark definitivo</span><span class="dots"></span><span class="pg" data-find="6. Resultados del benchmark definitivo">27</span></li>
+    <li class="lvl2"><span class="t">6.1 Corpus experimental</span><span class="dots"></span><span class="pg" data-find="6.1 Corpus experimental">27</span></li>
+    <li class="lvl2"><span class="t">6.2 wine_quality: desbalanceo y balanceo</span><span class="dots"></span><span class="pg" data-find="6.2 wine_quality: desbalanceo y balanceo">28</span></li>
+    <li class="lvl2"><span class="t">6.3 satimage: muchas features, seis clases</span><span class="dots"></span><span class="pg" data-find="6.3 satimage: muchas features, seis clases">28</span></li>
+    <li class="lvl2"><span class="t">6.4 vehicle: dataset pequeño y estable</span><span class="dots"></span><span class="pg" data-find="6.4 vehicle: dataset pequeño y estable">28</span></li>
+    <li class="lvl2"><span class="t">6.5 Lectura transversal</span><span class="dots"></span><span class="pg" data-find="6.5 Lectura transversal">29</span></li>
+    <li class="lvl2"><span class="t">6.6 La comparación general en la aplicación</span><span class="dots"></span><span class="pg" data-find="6.6 La comparación general en la aplicación">31</span></li>
+
+    <li class="lvl1"><span class="t">7. Discusión: desviaciones, límites y trabajo futuro</span><span class="dots"></span><span class="pg" data-find="7. Discusión: desviaciones, límites y trabajo futuro">32</span></li>
+    <li class="lvl2"><span class="t">7.1 Planificado frente a implementado</span><span class="dots"></span><span class="pg" data-find="7.1 Planificado frente a implementado">32</span></li>
+    <li class="lvl2"><span class="t">7.2 Análisis de las desviaciones principales</span><span class="dots"></span><span class="pg" data-find="7.2 Análisis de las desviaciones principales">33</span></li>
+    <li class="lvl2"><span class="t">7.3 Límites del estudio</span><span class="dots"></span><span class="pg" data-find="7.3 Límites del estudio">34</span></li>
+    <li class="lvl2"><span class="t">7.4 Trabajo futuro</span><span class="dots"></span><span class="pg" data-find="7.4 Trabajo futuro">35</span></li>
+
+    <li class="lvl1"><span class="t">8. Conclusiones</span><span class="dots"></span><span class="pg" data-find="8. Conclusiones">36</span></li>
+    <li class="lvl1"><span class="t">Fuentes y artefactos consultados</span><span class="dots"></span><span class="pg" data-find="Fuentes y artefactos consultados">37</span></li>
+    <li class="lvl1"><span class="t">Anexo A. Glosario técnico</span><span class="dots"></span><span class="pg" data-find="Anexo A. Glosario técnico">38</span></li>
+  </ol>
+</section>
+
+<!-- ============ 1 ============ -->
+<h1 id="s1"><span class="num">1</span>Introducción y contexto</h1>
+
+<h2 id="s1-1"><span class="num">1.1</span>Motivación y problema</h2>
+<p>La comparación de configuraciones de redes neuronales es una actividad experimental. Sin embargo, en la práctica suele realizarse con scripts que se ejecutan de a mano, imprimen resultados en la consola y se modifican una y otra vez. Ese estilo de trabajo funciona para una prueba aislada, pero falla cuando se quiere responder una pregunta más ambiciosa: <em>¿qué combinación de funciones de activación, optimizadores, tasas de aprendizaje e inicializaciones conviene para un problema dado, y con qué evidencia se sostiene esa afirmación?</em></p>
+
+<p>El problema tiene tres dimensiones. La primera es <strong>metodológica</strong>: si se modifican varias decisiones al mismo tiempo, no es posible atribuir la diferencia observada a una causa concreta. La segunda es <strong>de trazabilidad</strong>: si los resultados no se persisten junto con la configuración, la versión del dataset y el entorno de ejecución, cualquier conclusión se vuelve irrepetible. La tercera es <strong>operativa</strong>: un barrido de 36 configuraciones con varias semillas implica cientos de entrenamientos y un volumen de datos que no se maneja cómodamente desde la consola.</p>
+
+<p>El proyecto aborda esas tres dimensiones con una misma infraestructura. No se propone diseñar una arquitectura neuronal novedosa ni encontrar la configuración universalmente óptima; se propone construir un laboratorio que haga que cada afirmación sobre una configuración pueda auditarse. Esa distinción es importante: el aporte principal es de ingeniería de software y de metodología experimental, no de arquitectura de modelos.</p>
+
+<h2 id="s1-2"><span class="num">1.2</span>Objetivos</h2>
+<p>El objetivo general fue diseñar e implementar una infraestructura reproducible para registrar, ejecutar, comparar y analizar experimentos de redes neuronales, y extenderla luego hacia una aplicación interactiva y distribuible. Los objetivos específicos pueden formularse así:</p>
+<ul>
+  <li>Definir un espacio experimental acotado y justificado, con variables principales, variables controladas y criterios explícitos de validez.</li>
+  <li>Construir un pipeline que separe la definición del experimento, su ejecución, su persistencia y su análisis, de modo que cada etapa pueda repetirse sin depender de estado en memoria.</li>
+  <li>Garantizar que cada corrida quede asociada a su configuración completa, la huella del dataset, el entorno de ejecución y las métricas obtenidas.</li>
+  <li>Implementar un protocolo de repetición con semillas fijas que permita estimar la variabilidad de cada configuración.</li>
+  <li>Producir análisis estadísticos y reportes que distingan comparaciones controladas de comparaciones meramente informativas.</li>
+  <li>Extender el sistema con una interfaz web y una aplicación de escritorio que reutilicen el mismo núcleo, sin duplicar la lógica de entrenamiento.</li>
+</ul>
+
+<h2 id="s1-3"><span class="num">1.3</span>Enfoque metodológico y fuentes</h2>
+<p>El informe se construyó a partir de dos tipos de evidencia. La primera es <strong>documental</strong>: los cinco documentos de análisis previo y de explicación del proyecto, que registran las decisiones tomadas antes y durante la implementación. La segunda es <strong>empírica</strong>: el código del repositorio, los artefactos persistidos en <code>results/exports</code>, los reportes de <code>results/reports</code> y las suites efectivamente ejecutadas. Siempre que fue posible, las afirmaciones del documento se contrastaron con los datos exportados; cuando un número proviene de una medición exploratoria y no de una suite definitiva, se indica explícitamente.</p>
+
+<p>El enfoque de trabajo fue de <strong>refinamiento progresivo</strong>. No se definió desde el primer día el espacio completo de experimentos, sino una base concreta que pudiera ampliarse a medida que el tiempo y el entorno lo permitieran. Esa elección explica varias de las desviaciones que se analizan en este informe: el sistema no se desvió de un plan cerrado, sino que evolucionó dentro de un plan abierto, con decisiones que se fueron documentando.</p>
+
+<p>El análisis de resultados es <strong>descriptivo</strong>. Se reportan medias, desvíos y comparaciones entre configuraciones, pero no se extraen conclusiones causales fuertes a partir de efectos marginales. La infraestructura permite realizar contrastes inferenciales —intervalos de confianza, pruebas de Welch y Mann-Whitney, delta de Cliff, Kruskal-Wallis—, y el reporte los incluye; sin embargo, la interpretación sustantiva de esos contrastes queda fuera del alcance de este documento, que prioriza el proceso de diseño y las decisiones.</p>
+
+<h2 id="s1-4"><span class="num">1.4</span>Organización del informe</h2>
+<p>El capítulo 2 sintetiza el análisis previo a la implementación: delimita el alcance, presenta las variables, las métricas, el filtrado de combinaciones, los criterios de selección de datasets y el plan de dos fases. El capítulo 3 describe la arquitectura y el protocolo experimental que materializaron esas definiciones. El capítulo 4 recorre la fase Pre-Benchmark, sus decisiones metodológicas y sus resultados iniciales. El capítulo 5 explica la extensión hacia la aplicación web y de escritorio. El capítulo 6 presenta los resultados de las tres suites definitivas. El capítulo 7 contrasta lo planificado con lo implementado, analiza las desviaciones, enumera los límites y propone trabajo futuro. El capítulo 8 cierra con las conclusiones.</p>
+<!-- ============ 2 ============ -->
+<h1 id="s2"><span class="num">2</span>Análisis previo a la implementación</h1>
+
+<p>Antes de escribir la primera línea del sistema definitivo se realizó un trabajo de delimitación conceptual. Los documentos de <em>Delimitación del alcance experimental</em>, <em>Filtrado de combinaciones</em> y <em>Criterios para la elección del dataset</em> fijaron qué se iba a comparar, qué se iba a medir, qué se iba a mantener constante y qué quedaba fuera. Este capítulo sintetiza esas definiciones y señala, al final, las dos primeras desviaciones que luego se amplían en el capítulo 7.</p>
+
+<h2 id="s2-1"><span class="num">2.1</span>Refinamiento progresivo y preguntas de diseño</h2>
+<p>El punto de partida metodológico fue explícito: trabajar con un enfoque de <strong>refinamiento progresivo</strong>. La idea no era definir desde el primer día todas las combinaciones posibles, sino establecer una base concreta para que, al avanzar el proyecto, se pudieran agregar variables si el tiempo y el entorno lo permitían. Esa decisión evitó dos extremos: un plan rígido que quedara obsoleto ante la primera dificultad y una exploración sin límites que convirtiera el benchmark en una búsqueda exhaustiva imposible de sostener.</p>
+
+<p>La delimitación se organizó alrededor de cuatro preguntas:</p>
+<ol>
+  <li><strong>¿Qué variables se van a modificar?</strong> Las variables independientes que serán objeto de comparación.</li>
+  <li><strong>¿Qué se va a medir?</strong> Las métricas que permitirán evaluar el efecto de cada configuración.</li>
+  <li><strong>¿Qué se va a mantener constante?</strong> Las condiciones necesarias para que las comparaciones sean válidas.</li>
+  <li><strong>¿Qué queda fuera del estudio?</strong> Los límites que evitan que el proyecto se convierta en una búsqueda exhaustiva de configuraciones.</li>
+</ol>
+
+<p>El benchmark se pensó con un núcleo de variables de entrenamiento y un conjunto más acotado de decisiones arquitectónicas. La razón es simple: modificar simultáneamente todos los aspectos de una red vuelve imposible determinar qué variable explica los resultados. Esa preocupación por la atribución de efectos atraviesa todo el diseño posterior.</p>
+
+<h2 id="s2-2"><span class="num">2.2</span>Variables del experimento</h2>
+<p>Las variables se dividieron en tres grupos. El grupo <strong>principal</strong> contiene las cuatro dimensiones que se comparan de forma explícita; el grupo <strong>secundario</strong> contiene variables que se reconocen como relevantes pero que se fijan o se postergan para no multiplicar el espacio; el grupo <strong>controlado</strong> contiene las condiciones que deben permanecer iguales para que la comparación tenga sentido.</p>
+
+<table>
+  <thead><tr><th style="width:15%">Grupo</th><th style="width:23%">Variable</th><th style="width:30%">Valores / decisión</th><th>Fundamento</th></tr></thead>
+  <tbody>
+    <tr><td rowspan="4"><b>Principal</b></td><td>Función de activación</td><td>ReLU, Sigmoid, Tanh</td><td>Permite estudiar gradientes, velocidad de convergencia, estabilidad y rendimiento predictivo. ReLU opera como referencia habitual.</td></tr>
+    <tr><td>Algoritmo de optimización</td><td>SGD, Adam</td><td>Compara dos enfoques con comportamientos distintos frente a la velocidad, la estabilidad y el resultado final.</td></tr>
+    <tr><td>Tasa de aprendizaje</td><td>0,001; 0,01; 0,1</td><td>Variable clave para la convergencia. No se asumen valores equivalentes entre optimizadores.</td></tr>
+    <tr><td>Inicialización de pesos</td><td>Xavier/Glorot, He/Kaiming</td><td>Influye en la propagación de gradientes y en la estabilidad. Debe evaluarse su compatibilidad con la activación.</td></tr>
+    <tr><td rowspan="4"><b>Secundaria</b></td><td>Tamaño de batch</td><td>Fijo en 32</td><td>Se propusieron 32 y 64, pero se fijó 32 para no multiplicar combinaciones ni afectar tiempo y memoria.</td></tr>
+    <tr><td>Arquitectura</td><td>Un MLP de referencia</td><td>Se admitían una o dos arquitecturas; se adoptó una sola para preservar la comparabilidad.</td></tr>
+    <tr><td>Profundidad y ancho</td><td>Fijos: capas ocultas [32, 16]</td><td>Cambiar la capacidad junto con otras variables impide atribuir efectos.</td></tr>
+    <tr><td>Scheduler de learning rate</td><td>Excluido</td><td>Agrega otra dimensión y dificulta aislar el efecto de la tasa base.</td></tr>
+    <tr><td rowspan="4"><b>Controlado</b></td><td>Dataset y particiones</td><td>Misma división y mismo preprocesamiento</td><td>Evita que las diferencias provengan de los datos y no de la configuración.</td></tr>
+    <tr><td>Pérdida y épocas</td><td>Entropía cruzada; tope de épocas</td><td>Condiciones comunes de entrenamiento.</td></tr>
+    <tr><td>Criterio de detención</td><td>Definido por protocolo</td><td>La regla de parada debe ser la misma para todas las configuraciones comparadas.</td></tr>
+    <tr><td>Entorno y dispositivo</td><td>Registrados por corrida</td><td>Permite razonar sobre diferencias de tiempo y sobre la reproducibilidad.</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 2.1.</b> Grupos de variables y tratamiento adoptado en la delimitación del alcance.</p>
+
+<p>La combinación de las cuatro variables principales produce un espacio de <strong>3 × 2 × 3 × 2 = 36 configuraciones</strong>. Ese número se convirtió en la unidad de referencia del sistema. Es lo bastante grande para explorar interacciones relevantes y lo bastante pequeño para ejecutarse con repeticiones dentro de un presupuesto razonable. Las variables secundarias no se ignoraron: se documentaron como decisiones postergadas y se fijaron en valores conservadores.</p>
+
+<h2 id="s2-3"><span class="num">2.3</span>Métricas y condiciones de validez</h2>
+<p>Las métricas se agruparon en tres perspectivas complementarias: el <strong>rendimiento predictivo</strong> (qué tan bien generaliza el modelo), la <strong>evolución del entrenamiento</strong> (cómo se optimiza) y el <strong>costo</strong> (cuánto tiempo y recursos consume). La distinción importa porque dos configuraciones pueden empatar en exactitud y diferir radicalmente en estabilidad o en tiempo.</p>
+
+<table>
+  <thead><tr><th style="width:20%">Dimensión</th><th style="width:42%">Métricas propuestas</th><th>Observación registrada en el análisis previo</th></tr></thead>
+  <tbody>
+    <tr><td>Rendimiento predictivo</td><td>Accuracy, pérdida de validación, sensibilidad, precisión, F1-score</td><td>Depende del tipo de problema y del balance de clases; la accuracy sola puede ser engañosa.</td></tr>
+    <tr><td>Convergencia</td><td>Época de convergencia, pérdida por época, criterio de detención</td><td>Debe definirse operacionalmente qué significa converger.</td></tr>
+    <tr><td>Velocidad</td><td>Tiempo total y tiempo por época</td><td>Debe medirse bajo condiciones comparables.</td></tr>
+    <tr><td>Estabilidad</td><td>Variabilidad entre ejecuciones, oscilaciones de la pérdida, fallos</td><td>Requiere repetir configuraciones.</td></tr>
+    <tr><td>Recursos</td><td>Memoria, uso de CPU/GPU, cantidad de parámetros</td><td>Se prioriza la cantidad de parámetros y el tiempo; el uso de hardware se registra cuando es posible.</td></tr>
+    <tr><td>Energía</td><td>Energía estimada o medida</td><td>Se incorpora solo si el entorno permite mediciones confiables.</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 2.2.</b> Dimensiones de métricas definidas antes de la implementación.</p>
+
+<p>Para que las comparaciones fueran reproducibles se fijaron condiciones comunes: mismo dataset y misma partición, mismo preprocesamiento, misma arquitectura de referencia, mismo criterio de detención y mismo procedimiento de evaluación. Además, cada ejecución debía registrar un conjunto mínimo de metadatos: identificador, configuración completa, dataset y versión, semilla, arquitectura, optimizador, tasa de aprendizaje, inicialización, batch, épocas, métricas por época, tiempo de entrenamiento y hardware. La semilla propuesta fue <strong>42</strong>.</p>
+
+<div class="callout neutral">
+  <span class="label">Precisión metodológica</span>
+  <p>El análisis previo distingue entre <strong>reproducibilidad estricta</strong> y <strong>repetibilidad bajo condiciones equivalentes</strong>. La semilla reduce la variabilidad, pero no garantiza por sí sola un determinismo perfecto: PyTorch, las bibliotecas numéricas y el hardware pueden introducir fuentes adicionales de no determinismo. Por eso el sistema no promete reproducibilidad absoluta: promete registrar las condiciones necesarias para auditar y repetir un experimento.</p>
+</div>
+
+<h2 id="s2-4"><span class="num">2.4</span>Filtrado de combinaciones</h2>
+<p>El análisis previo advirtió una distinción que resultó central: no es lo mismo una combinación <strong>incompatible</strong> que una combinación <strong>válida pero poco conveniente</strong>. Por ejemplo, Adam con tasa 0,1 no es matemáticamente imposible; PyTorch puede ejecutarlo. El problema es que puede resultar demasiado agresivo y producir inestabilidad. En cambio, ciertas relaciones entre inicialización y activación tienen una base técnica más fuerte: He con ReLU, Xavier con Sigmoid o Tanh.</p>
+
+<p>En lugar de un esquema binario válido/inválido, se propuso un comparador con <strong>tres estados</strong>:</p>
+<ul>
+  <li><strong>Valid:</strong> la configuración puede ejecutarse normalmente.</li>
+  <li><strong>Warning:</strong> es técnicamente válida, pero existe una razón para esperar un comportamiento potencialmente inestable o poco conveniente.</li>
+  <li><strong>Invalid:</strong> no debería ejecutarse bajo el protocolo definido.</li>
+</ul>
+
+<p>La decisión clave fue <strong>no declarar ninguna combinación como Invalid de entrada</strong>. Las combinaciones riesgosas se marcaron como Warning y se reservaron para una etapa de validación preliminar; solo después de observar divergencia sistemática, errores numéricos o incompatibilidad con el protocolo se decidiría excluirlas. Así, el filtrado no eliminaba resultados potencialmente interesantes por pura convención.</p>
+
+<table>
+  <thead><tr><th style="width:30%">Relación</th><th style="width:38%">Situación</th><th>Estado inicial</th></tr></thead>
+  <tbody>
+    <tr><td>ReLU + He</td><td>Configuración recomendada</td><td><span class="tag ok">Valid</span></td></tr>
+    <tr><td>ReLU + Xavier</td><td>Válida</td><td><span class="tag ok">Valid</span></td></tr>
+    <tr><td>Sigmoid + Xavier</td><td>Configuración recomendada</td><td><span class="tag ok">Valid</span></td></tr>
+    <tr><td>Sigmoid + He</td><td>Válida pero no preferida</td><td><span class="tag ok">Valid</span></td></tr>
+    <tr><td>Tanh + Xavier</td><td>Configuración recomendada</td><td><span class="tag ok">Valid</span></td></tr>
+    <tr><td>Tanh + He</td><td>Válida pero no preferida</td><td><span class="tag ok">Valid</span></td></tr>
+    <tr><td>SGD + lr 0,001</td><td>Habitualmente razonable</td><td><span class="tag ok">Valid</span></td></tr>
+    <tr><td>SGD + lr 0,01</td><td>Habitualmente razonable</td><td><span class="tag ok">Valid</span></td></tr>
+    <tr><td>SGD + lr 0,1</td><td>Potencialmente agresiva</td><td><span class="tag partial">Warning</span></td></tr>
+    <tr><td>Adam + lr 0,001</td><td>Habitualmente razonable</td><td><span class="tag ok">Valid</span></td></tr>
+    <tr><td>Adam + lr 0,01</td><td>Potencialmente elevada</td><td><span class="tag partial">Warning</span></td></tr>
+    <tr><td>Adam + lr 0,1</td><td>Potencialmente muy elevada</td><td><span class="tag partial">Warning</span></td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 2.3.</b> Análisis de compatibilidad de combinaciones y estado inicial asignado. Las configuraciones Warning se ejecutan, pero quedan registradas como riesgosas.</p>
+
+<p>El resultado práctico fue que las 36 combinaciones permanecieron ejecutables. En la implementación, 24 quedaron en Warning y 12 en Valid; ninguna fue bloqueada. Esa decisión permitió que el benchmark observara empíricamente el efecto de combinaciones que, en un diseño más conservador, habrían sido descartadas antes de probarlas.</p>
+
+<h2 id="s2-5"><span class="num">2.5</span>Criterios de selección de datasets</h2>
+<p>La elección del dataset se guió por criterios explícitos: problema de clasificación, preferentemente multiclase, entre 3 y 5 clases, alrededor de 1.000 a 10.000 muestras, entre 5 y 30 características (idealmente 8 a 20), preferentemente numéricas, sin valores faltantes, con clases razonablemente balanceadas, sin necesidad de procesamiento complejo, de tamaño suficiente para ejecutar múltiples experimentos pero no tanto como para volverlos inviables, con dificultad observable entre configuraciones, público, documentado y con licencia compatible con la investigación.</p>
+
+<table>
+  <thead><tr><th style="width:18%">Candidato</th><th style="width:10%">Muestras</th><th style="width:9%">Features</th><th style="width:9%">Clases</th><th style="width:12%">Balance</th><th>Evaluación</th></tr></thead>
+  <tbody>
+    <tr><td>Banknote Authentication</td><td class="num-cell">1.372</td><td class="num-cell">4</td><td class="num-cell">2</td><td>Binario</td><td>Muy limpio, pero binario y de baja dimensión. Excelente piloto, no dataset principal.</td></tr>
+    <tr><td>Wine</td><td class="num-cell">178</td><td class="num-cell">13</td><td class="num-cell">3</td><td>Razonable</td><td>Demasiado pequeño para un benchmark con muchas repeticiones; útil para validar infraestructura.</td></tr>
+    <tr><td>Wine Quality</td><td class="num-cell">4.898</td><td class="num-cell">11</td><td class="num-cell">7</td><td>Muy desbalanceado</td><td>El más adecuado como dataset principal, con la condición de decidir cuidadosamente cómo tratar las clases.</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 2.4.</b> Candidatos considerados en el análisis previo. Los tres se usaron en una primera prueba exploratoria; no constituyen el conjunto definitivo del benchmark.</p>
+
+<div class="callout warn">
+  <span class="label">Aclaración sobre los datasets</span>
+  <p>Banknote, Wine y Wine Quality se utilizaron en la <strong>primera prueba exploratoria</strong> para validar la infraestructura y comparar comportamientos. De ese conjunto, solo <strong>Wine Quality</strong> pasó al benchmark definitivo. Los datasets definitivos terminaron siendo <strong>wine_quality</strong>, <strong>satimage</strong> y <strong>vehicle</strong>. Los criterios de la Tabla 2.4 se conservaron; la lista de candidatos, no.</p>
+</div>
+
+<p>Wine Quality se conservó porque ofrecía un régimen analítico difícil y realista: siete clases ordinales, un desbalance extremo (la clase mayoritaria concentra cerca del 45% de los datos y la minoritaria menos del 0,2%) y una tarea que un MLP pequeño puede abordar sin resolver por completo. Esa combinación es valiosa para un benchmark: si el problema fuera trivial, todas las configuraciones empatarían; si fuera imposible, ninguna diferencia sería atribuible al modelo.</p>
+
+<p>Conviene señalar que los tres datasets definitivos no cumplen literalmente todos los criterios de la Tabla 2.4: <em>wine_quality</em> tiene 7 clases —por encima del rango 3–5—, <em>satimage</em> tiene 36 features —por encima de 30— y <em>vehicle</em> tiene 846 muestras —por debajo de 1.000—. Fueron excepciones deliberadas: la selección priorizó tres regímenes complementarios (desbalance extremo, alta dimensionalidad y dataset pequeño y balanceado) por encima del cumplimiento estricto de los rangos. La decisión se documenta como una desviación consciente, no como un descuido.</p>
+
+<h2 id="s2-6"><span class="num">2.6</span>Plan de dos fases y primeras desviaciones</h2>
+<p>El análisis previo propuso dividir el benchmark en dos fases. La <strong>Fase 1</strong> compararía un conjunto amplio pero acotado de funciones de activación bajo una configuración de red previamente definida y validada; la activación sería la única variable experimental. La <strong>Fase 2</strong> analizaría un conjunto limitado de combinaciones relevantes a partir de los resultados del Pre-Benchmark, para estudiar trade-offs e interacciones sin recorrer todo el espacio.</p>
+
+<table>
+  <thead><tr><th style="width:16%">Fase</th><th style="width:42%">Diseño previsto</th><th>Estado en la implementación</th></tr></thead>
+  <tbody>
+    <tr><td><b>Fase 1</b></td><td>Comparación controlada de funciones de activación, con el resto de las condiciones fijas.</td><td><span class="tag no">No implementada</span> Quedó pendiente. La interfaz reserva una pestaña específica, deshabilitada y rotulada como “planificado”.</td></tr>
+    <tr><td><b>Fase 2</b></td><td>Selección de interacciones relevantes a partir de los resultados del Pre-Benchmark.</td><td><span class="tag partial">Reformulada</span> Se ejecutó el espacio completo de 36 configuraciones con 5 semillas sobre tres datasets, en lugar de una selección de interacciones.</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 2.5.</b> Plan de dos fases y su destino real.</p>
+
+<p>La consecuencia es importante para leer el resto del informe. Lo que efectivamente se implementó no fue una comparación aislada de funciones de activación, sino un <strong>comparador de configuraciones individuales</strong> —donde el usuario elige activación, optimizador, tasa e inicialización y entrena una corrida— junto con un <strong>módulo de evidencia de las suites completas</strong>, que muestra los resultados agregados de las 36 configuraciones en cada dataset. La comparación controlada de activaciones, en cambio, sigue siendo una deuda pendiente.</p>
+
+<p>La segunda desviación temprana ya quedó señalada: el conjunto de datasets cambió. Los criterios se mantuvieron, pero la selección final buscó tres regímenes complementarios en lugar de repetir los tres candidatos iniciales. Esa decisión se justifica en el capítulo 6, cuando se presentan las suites de <em>satimage</em> y <em>vehicle</em>.</p>
+<!-- ============ 3 ============ -->
+<h1 id="s3"><span class="num">3</span>Arquitectura y protocolo experimental</h1>
+
+<p>El análisis previo definió <em>qué</em> comparar. La arquitectura definió <em>cómo</em> hacerlo de forma que cada comparación fuera válida, repetible y auditable. Este capítulo describe los principios que guiaron el diseño, el modelo conceptual del experimento, el pipeline de seis etapas, el esquema de persistencia y el protocolo que finalmente se aplicó a las tres suites.</p>
+
+<h2 id="s3-1"><span class="num">3.1</span>Principios de diseño</h2>
+<p>El sistema se organizó alrededor de seis principios. No son un decálogo abstracto: cada uno se tradujo en una decisión concreta de implementación y tiene consecuencias visibles en los resultados.</p>
+<ul>
+  <li><strong>Trazabilidad total.</strong> Cada resultado conserva el snapshot completo de su configuración, la huella del dataset y el entorno de ejecución. Un número sin procedencia se considera un dato incompleto.</li>
+  <li><strong>Inmutabilidad estructural.</strong> Las corridas se escriben una sola vez y su carpeta no puede reutilizarse; los registros de configuraciones y decisiones son <em>append-only</em>. No existe una operación para modificar un resultado pasado.</li>
+  <li><strong>Explicitud por encima de los valores ocultos.</strong> Todo valor por defecto —criterio de convergencia, línea base, mínimo de repeticiones— está declarado, es configurable y queda registrado. No hay umbrales mágicos.</li>
+  <li><strong>Honestidad metodológica.</strong> Si dos corridas no son comparables, el sistema lo dice y no emite la diferencia; si falta un dato, se escribe <code>N/A</code> y no un cero; si una corrida falla, se guarda y se reporta el fallo en lugar de esconderlo.</li>
+  <li><strong>Separación entre definición, ejecución y análisis.</strong> Las capas que definen el experimento no conocen las que entrenan, y el análisis solo mira lo que quedó persistido. Eso permite probar cada pieza por separado y reproducir un análisis sin volver a entrenar.</li>
+  <li><strong>Reproducibilidad con límites explícitos.</strong> Se siembran las fuentes aleatorias y se registran las condiciones, pero se reconoce que el determinismo perfecto no está garantizado por el hardware ni por las bibliotecas.</li>
+</ul>
+
+<h2 id="s3-2"><span class="num">3.2</span>Modelo conceptual del experimento</h2>
+<p>El sistema representa un experimento con un objeto de configuración tipado. Ese objeto contiene las cuatro dimensiones libres —activación, optimizador, tasa de aprendizaje e inicialización— y las especificaciones de protocolo: dataset, arquitectura, partición, preprocesamiento y convergencia. La separación es deliberada: las dimensiones libres definen el espacio que se compara; las especificaciones de protocolo definen las condiciones que deben permanecer estables.</p>
+
+<p>Sobre ese modelo se apoyan tres identidades distintas, y entender por qué son tres es clave para interpretar los resultados:</p>
+<ul>
+  <li><strong>Identidad de configuración.</strong> Es una huella fina que incluye todos los campos, incluida la semilla y el balanceo de clases. Dos configuraciones idénticas producen la misma huella; cualquier diferencia produce otra. Sirve para distinguir una corrida de otra.</li>
+  <li><strong>Identidad de espacio.</strong> Es una huella gruesa que depende solo de las cuatro dimensiones libres. Un cambio de semilla o de <em>class_weight</em> no parte el espacio de 36. Sirve para saber a qué punto de la grilla pertenece una corrida.</li>
+  <li><strong>Identidad de grupo.</strong> Es la configuración normalizada por semilla. Permite agrupar las cinco repeticiones de un mismo protocolo y calcular su media y su dispersión. Sin esta identidad, cinco semillas se verían como cinco configuraciones distintas.</li>
+</ul>
+
+<div class="callout">
+  <span class="label">Decisión de diseño</span>
+  <p>La identidad fina incluye la semilla, pero la unidad de análisis no. Las repeticiones se agrupan por configuración sin semilla. Esa distinción evita el error más común de los barridos multi-semilla: tratar la variabilidad como si fuera una diferencia entre configuraciones.</p>
+</div>
+
+<p>La validación también forma parte del modelo. Cada configuración recibe un estado —<em>Valid</em>, <em>Warning</em> o <em>Invalid</em>— con una justificación textual. Los errores técnicos reales, como un nombre de activación desconocido, dimensiones incompatibles, proporciones que no suman uno o una tasa de aprendizaje no positiva, bloquean la ejecución. Los riesgos metodológicos se permiten ejecutar, pero se registran. Esa separación entre <strong>error</strong> y <strong>advertencia</strong> es la que permite que el sistema sea estricto sin volverse arbitrario.</p>
+
+<h2 id="s3-3"><span class="num">3.3</span>Pipeline de seis etapas</h2>
+<p>Todo el sistema gira alrededor de un flujo que se ejecuta en orden y en el que cada etapa deja un rastro en disco. Las etapas no comparten estado en memoria: cada comando vuelve a leer lo que dejó el anterior. Esa propiedad es lo que permite ejecutar el pipeline en sesiones distintas, en otro orden parcial o repetir una etapa sin miedo a corromper lo anterior.</p>
+
+<div class="flow">
+  <div class="step"><b>Generate</b><span>registrar y validar la grilla</span></div><div class="arrow">›</div>
+  <div class="step"><b>Run</b><span>entrenar y persistir</span></div><div class="arrow">›</div>
+  <div class="step"><b>Compare</b><span>contrastar con la línea base</span></div><div class="arrow">›</div>
+  <div class="step"><b>Aggregate</b><span>agrupar repeticiones</span></div><div class="arrow">›</div>
+  <div class="step"><b>Export</b><span>publicar tablas CSV</span></div><div class="arrow">›</div>
+  <div class="step"><b>Analyze</b><span>informe HTML/PDF</span></div>
+</div>
+
+<table>
+  <thead><tr><th style="width:15%">Etapa</th><th style="width:40%">Qué produce</th><th>Qué garantiza</th></tr></thead>
+  <tbody>
+    <tr><td><b>Generate</b></td><td>Registro de las configuraciones candidatas con su estado de validación.</td><td>Deja constancia de qué se va a probar antes de gastar cómputo. Es una etapa de pre-registro, no un requisito técnico para entrenar.</td></tr>
+    <tr><td><b>Run</b></td><td>Una carpeta por corrida con metadatos, historial de épocas y métricas.</td><td>Persistencia atómica, identificadores únicos y registro del entorno.</td></tr>
+    <tr><td><b>Compare</b></td><td>Selección explícita de línea base y tabla de comparaciones.</td><td>No emite diferencias si las corridas no son comparables; distingue comparación controlada de multi-variable.</td></tr>
+    <tr><td><b>Aggregate</b></td><td>Estadísticas por grupo de repeticiones.</td><td>Reporta cuántas corridas válidas hay, si alcanzan el mínimo y cuál es la dispersión.</td></tr>
+    <tr><td><b>Export</b></td><td>Tablas CSV con marca de tiempo: maestra, comparación, agregados, épocas, configuraciones, decisiones y advertencias.</td><td>Los faltantes se escriben como <code>N/A</code>; las tablas son derivadas y reproducibles.</td></tr>
+    <tr><td><b>Analyze</b></td><td>Informe HTML autocontenido y, opcionalmente, PDF.</td><td>Consume solo el snapshot exportado; no entrena ni lee el almacén interno.</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 3.1.</b> Etapas del pipeline y garantías asociadas.</p>
+
+<p>La comparación merece una nota aparte. El sistema distingue una comparación <strong>controlada</strong>, en la que cambia exactamente una de las cuatro dimensiones, de una comparación <strong>multi-variable</strong>, en la que cambian dos o más. En el primer caso la diferencia es atribuible a esa única dimensión; en el segundo se calcula igual, pero se marca como “solo informativa”. Además, antes de emitir cualquier número se verifica que las corridas compartan dataset y versión, arquitectura, partición, épocas, criterio de convergencia, tipo de corrida y conjunto de evaluación. Si algo no coincide, la fila se marca como no comparable y no se inventa un delta.</p>
+
+<h2 id="s3-4"><span class="num">3.4</span>Persistencia, trazabilidad e inmutabilidad</h2>
+<p>El almacenamiento se organizó en dos capas. La <strong>capa primaria</strong> es la que escribe el motor de entrenamiento: una carpeta por experimento, una subcarpeta por corrida y, dentro de ella, un archivo de metadatos con el snapshot completo de la configuración, la versión del dataset, el entorno, el estado de ejecución, las métricas finales, las métricas de la mejor época, el criterio de convergencia resuelto y el tiempo de entrenamiento. Acompaña a ese archivo un historial por época con pérdida y exactitud de entrenamiento y validación, tiempo por época y el identificador de la corrida.</p>
+
+<p>La <strong>capa derivada</strong> es la que produce el análisis: tablas CSV y reportes HTML/PDF. Esa separación tiene una consecuencia práctica: un reporte se puede reconstruir a partir de los CSV sin volver a entrenar, y los CSV se pueden volver a generar a partir de las corridas sin perder información. La fuente primaria sigue siendo la carpeta de cada corrida; todo lo demás es una vista.</p>
+
+<p>La inmutabilidad no se apoyó en una convención, sino en la estructura del sistema de archivos: una corrida se crea en una carpeta nueva y esa carpeta no puede crearse dos veces. Los metadatos y el historial se escriben una sola vez mediante un archivo temporal y un reemplazo atómico. Los registros de configuraciones y decisiones son <em>append-only</em>: se agregan líneas, nunca se reescriben. Como consecuencia, no existe una operación para “corregir” un resultado pasado; solo se puede agregar una nueva corrida o una nueva decisión que deje constancia del cambio.</p>
+
+<table>
+  <thead><tr><th style="width:24%">Artefacto</th><th style="width:38%">Contenido</th><th>Uso</th></tr></thead>
+  <tbody>
+    <tr><td>Metadatos de corrida</td><td>Configuración completa, dataset y versión, entorno, estado, métricas finales y de validación, convergencia, parámetros y tiempo.</td><td>Auditar una corrida puntual y alimentar la agregación.</td></tr>
+    <tr><td>Historial por época</td><td>Pérdida y exactitud de train/validación, tiempo por época.</td><td>Ver curvas, justificar la mejor época y auditar el corte.</td></tr>
+    <tr><td>Registro de configuraciones</td><td>Definiciones ejecutadas, estado de validación, justificación y huella de espacio.</td><td>Reconstruir la grilla y saber qué se probó.</td></tr>
+    <tr><td>Registro de decisiones</td><td>Actor, justificación, entidad afectada y evidencia.</td><td>Separar lo que pasó (estado técnico) de lo que se opina (etiqueta exploratoria).</td></tr>
+    <tr><td>Exportaciones CSV</td><td>Tabla maestra, comparación con línea base, agregados, épocas, configuraciones, decisiones y advertencias.</td><td>Analizar con cualquier herramienta y reconstruir reportes.</td></tr>
+    <tr><td>Reporte HTML/PDF</td><td>Ranking, distribuciones, convergencia, mapas de calor y contrastes inferenciales.</td><td>Comunicar resultados sin depender de la aplicación.</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 3.2.</b> Artefactos persistidos y su función.</p>
+
+<p>Dos detalles refuerzan la trazabilidad. Primero, cada dataset se cachea como un CSV canónico y su contenido se resume en una huella SHA-256; esa huella queda registrada como versión del dataset. Dos corridas solo son comparables si la huella coincide. Segundo, cada corrida captura el entorno de ejecución —sistema operativo, CPU, disponibilidad de CUDA, versiones de Python, PyTorch, NumPy, pandas, scikit-learn, SciPy y matplotlib— de forma defensiva: si una sonda falla, devuelve un valor ausente y no interrumpe el entrenamiento.</p>
+
+<h2 id="s3-5"><span class="num">3.5</span>Protocolo experimental definitivo</h2>
+<p>El protocolo que finalmente se aplicó a las suites es el siguiente. Es importante leerlo como un conjunto de decisiones acopladas: cambiar una sola de ellas alteraría la comparabilidad de todo el corpus.</p>
+
+<table>
+  <thead><tr><th style="width:24%">Componente</th><th style="width:30%">Valor</th><th>Justificación</th></tr></thead>
+  <tbody>
+    <tr><td>Arquitectura</td><td>MLP con entrada 11, 36 o 18 según dataset → 32 → 16 → salida</td><td>Dos capas ocultas fijas. La entrada y la salida se derivan del dataset; la capacidad no se ajusta por dataset.</td></tr>
+    <tr><td>Partición</td><td>60% entrenamiento / 20% validación / 20% prueba, estratificada</td><td>La validación se usa para el corte y la selección; el test queda reservado para la evaluación final.</td></tr>
+    <tr><td>Preprocesamiento</td><td>Estandarización ajustada solo con entrenamiento</td><td>Evita fuga de información desde validación o prueba.</td></tr>
+    <tr><td>Batch</td><td>32</td><td>Fijado para no multiplicar combinaciones ni alterar el régimen de entrenamiento.</td></tr>
+    <tr><td>Tope de épocas</td><td>500</td><td>Presupuesto de terminación, no una meta. Se redujo desde 1000 tras el análisis exploratorio.</td></tr>
+    <tr><td>Semillas</td><td>42, 123, 7, 2025, 999</td><td>Cinco semillas fijas para estimar dispersión sin multiplicar el costo por 10 o 20.</td></tr>
+    <tr><td>Pérdida</td><td>Entropía cruzada</td><td>Adecuada para clasificación multiclase. Con balanceo, se pondera solo en entrenamiento.</td></tr>
+    <tr><td>Convergencia</td><td><code>val_loss</code>, paciencia 20, <code>min_delta</code> 1e-4, modo mínimo</td><td>Corta cuando la validación deja de mejorar; la paciencia absorbe fluctuaciones y el delta evita mejoras insignificantes.</td></tr>
+    <tr><td>Mejores pesos</td><td>Restaurar los de la mejor época</td><td>La última época no es necesariamente la mejor; evaluar con ella reportaría un resultado peor del logrado.</td></tr>
+    <tr><td>Dispositivo</td><td>CPU</td><td>El modelo es pequeño y el overhead de GPU no se amortiza; el entorno de PyTorch es CPU-only.</td></tr>
+    <tr><td>Balanceo</td><td><code>none</code> o <code>balanced</code></td><td>Se aplica solo al criterio de entrenamiento; validación y prueba se evalúan sin ponderar.</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 3.3.</b> Protocolo experimental aplicado a las suites definitivas.</p>
+
+<div class="callout warn">
+  <span class="label">Un detalle que cambió los resultados</span>
+  <p>Durante la implementación se detectó que el criterio de pérdida ponderado se estaba reutilizando en validación y prueba. Eso contaminaba la comparación entre brazos con y sin balanceo. Se corrigió separando el criterio de entrenamiento —ponderado por frecuencia sobre el conjunto de entrenamiento— del criterio de evaluación y de <em>early stopping</em>, que se mantienen siempre sin ponderar. Sin esa corrección, el efecto del balanceo habría quedado confundido con una fuga de información.</p>
+</div>
+
+<h2 id="s3-6"><span class="num">3.6</span>De la consola a la aplicación</h2>
+<p>El núcleo se diseñó para funcionar sin interfaz. La línea de comandos fue la primera fachada y sigue siendo la vía principal para ejecutar barridos completos. Sobre ese núcleo se agregó después una capa HTTP y, más tarde, una aplicación de escritorio. La regla que ordenó esa evolución fue siempre la misma: <strong>la interfaz no reimplementa el dominio</strong>.</p>
+
+<p>Esa regla se traduce en una dirección de dependencia estricta. El núcleo no importa la interfaz; la interfaz importa el núcleo. El servidor no carga datasets por su cuenta, no arma modelos, no entrena, no calcula métricas ni escribe resultados: recibe una petición, llama al motor y traduce la salida. La aplicación de escritorio, a su vez, no reescribe la interfaz web: la envuelve. Esa separación es lo que permite que una corrida lanzada desde la web y una lanzada desde la consola produzcan evidencia comparable.</p>
+
+<table>
+  <thead><tr><th style="width:22%">Capa</th><th style="width:38%">Responsabilidad</th><th>Qué no hace</th></tr></thead>
+  <tbody>
+    <tr><td>Núcleo experimental</td><td>Definir, validar, entrenar, persistir, comparar, agregar, exportar y analizar.</td><td>No conoce HTTP, ni hilos, ni interfaces gráficas.</td></tr>
+    <tr><td>Servidor HTTP</td><td>Traducir peticiones a operaciones del núcleo y emitir el progreso.</td><td>No entrena ni duplica reglas metodológicas.</td></tr>
+    <tr><td>Frontend</td><td>Presentar el estado, la curva, las métricas y la evidencia.</td><td>No calcula métricas ni decide qué configuración es válida.</td></tr>
+    <tr><td>Aplicación de escritorio</td><td>Proveer ventana, ciclo de vida, distribución y modo offline.</td><td>No reescribe el dominio ni el servidor.</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 3.4.</b> Capas del sistema y límites de responsabilidad.</p>
+<!-- ============ 4 ============ -->
+<h1 id="s4"><span class="num">4</span>Fase Pre-Benchmark</h1>
+
+<p>La fase Pre-Benchmark construyó el núcleo experimental y lo validó con una primera suite completa. El objetivo no era todavía producir conclusiones definitivas sobre qué configuración es mejor, sino demostrar que la maquinaria podía registrar, ejecutar, persistir y analizar cientos de corridas sin perder trazabilidad. Este capítulo recorre el punto de partida, las decisiones metodológicas que dieron forma al núcleo y los resultados de la suite <em>wine_quality</em>.</p>
+
+<h2 id="s4-1"><span class="num">4.1</span>Punto de partida y decisión de reconstruir</h2>
+<p>Antes del paquete experimental existían tres scripts monolíticos, uno por dataset, que repetían el mismo pipeline de punta a punta: fijar la semilla, dividir los datos, escalar, armar el MLP, inicializar pesos, entrenar, medir métricas e imprimir en pantalla. Ese enfoque tenía tres problemas serios. Los resultados se imprimían y nunca se guardaban de forma estructurada; la lógica estaba duplicada en cada script; y no había forma de comparar configuraciones ni de registrar una decisión con su justificación.</p>
+
+<p>La decisión de diseño fue <strong>no tocar los scripts legados</strong>. Se conservaron como referencia histórica y se extrajo el pipeline a un paquete nuevo, generalizándolo. Esa elección tuvo un costo inicial —reconstruir lo que ya funcionaba— y un beneficio estructural: el nuevo sistema no arrastraba decisiones accidentales de los scripts, sino que nacía con un contrato explícito de configuración, persistencia e identidad.</p>
+
+<div class="callout neutral">
+  <span class="label">Lección de ingeniería</span>
+  <p>Reescribir no fue un capricho estético. Los scripts no solo duplicaban código: no tenían un modelo de datos que permitiera comparar dos corridas. Sin ese modelo, agregar persistencia habría sido agregar archivos a un proceso que seguía sin ser comparable. La reconstrucción fue la forma de introducir comparabilidad desde la base.</p>
+</div>
+
+<h2 id="s4-2"><span class="num">4.2</span>Decisiones metodológicas centrales</h2>
+
+<h3>Perceptrón multicapa con retropropagación, no perceptrón clásico</h3>
+<p>El perceptrón clásico es un modelo de una sola capa que solo aprende fronteras lineales. Su límite es histórico y documentado: no resuelve problemas no linealmente separables y no se extiende de forma natural a varias capas. El problema del vino es una clasificación multiclase no lineal: las clases no se separan con una recta en el espacio de las once variables. Por eso se usó un <strong>perceptrón multicapa</strong> con activaciones no lineales, entrenado por retropropagación. Ese mecanismo es el que permite aprender representaciones no lineales capa por capa.</p>
+
+<h3>Protocolo multi-semilla para medir estabilidad</h3>
+<p>Una configuración que “gana” por un margen pequeño puede haber ganado por casualidad de la semilla inicial. Para separar señal de ruido, cada configuración se ejecutó con un conjunto fijo de cinco semillas: 42, 123, 7, 2025 y 999. La cantidad es un compromiso razonable: alcanza para estimar dispersión sin multiplicar el costo por diez o veinte. Las semillas son fijas, no aleatorias, para que el barrido sea reproducible y comparable entre ejecuciones.</p>
+
+<p>Cada configuración se resume con media y desvío estándar muestral sobre las métricas de validación. La agrupación ignora la semilla: las cinco corridas caen en el mismo grupo. Es importante subrayar que la semilla <strong>no es una de las cuatro dimensiones del espacio</strong>; se promedia, no se compara como si fuera una decisión de diseño.</p>
+
+<h3>Comparación controlada frente a comparación multi-variable</h3>
+<p>El sistema distingue dos tipos de comparación. Una comparación es <strong>controlada</strong> cuando cambia exactamente una de las cuatro dimensiones libres; el delta es atribuible a ese único cambio. Es <strong>multi-variable</strong> cuando cambian dos o más; el delta se calcula, pero se marca como “solo informativo” porque los efectos se confunden. Esta distinción es una forma de no mentir con los números: se muestra el dato, pero se aclara qué lectura admite.</p>
+
+<p>Antes de emitir cualquier diferencia, el sistema comprueba que las dos corridas compartan dataset y versión, arquitectura, partición, épocas, criterio de convergencia, tipo de corrida y conjunto de evaluación. Si algo no coincide, la fila queda como no comparable y no se emite el número. La comparación tampoco calcula un <em>score</em> compuesto: preserva el perfil completo de métricas con sus trade-offs.</p>
+
+<h3>Early stopping: cortar por validación, no por entrenamiento</h3>
+<p>La convergencia está desactivada por defecto en la línea de comandos y se enciende con un flag; en la interfaz web está encendida por defecto, porque sin ella una corrida puede consumir las 500 épocas completas. Cuando se activa, el criterio vigila la pérdida de validación, tolera 20 épocas sin mejora y exige una mejora mínima de 1e-4. La razón de mirar la validación y no el entrenamiento es que la pérdida de entrenamiento casi siempre baja: el modelo se ajusta a los datos que ve. Si se cortara por ella, nunca se cortaría, porque el modelo seguiría “mejorando” en entrenamiento mientras sobreajusta y empeora en datos nuevos.</p>
+
+<p>La paciencia existe porque la pérdida de validación no baja de forma perfectamente monótona: puede subir por ruido y luego volver a bajar. Exigir veinte épocas sin mejora evita cortar por una fluctuación pasajera. El <code>min_delta</code> evita considerar “mejora” a variaciones insignificantes.</p>
+
+<h3>Restaurar los pesos de la mejor época</h3>
+<p>Cuando el criterio está habilitado, se guarda el estado de los pesos en la época de menor pérdida de validación y se restauran antes de evaluar en prueba. La última época no es necesariamente la mejor: con <em>early stopping</em> el entrenamiento se detiene justo cuando la validación dejó de mejorar, así que la última época puede estar peor que el mejor punto anterior. Evaluar con esos pesos reportaría un resultado peor del que la configuración realmente logró. La restauración aplica tanto si la corrida corta por convergencia como si llega al tope de épocas.</p>
+
+<h3>El tope de 500 épocas</h3>
+<p>Antes de lanzar el barrido completo se midió el costo de entrenar sin criterio de corte. Con un tope de 1000 épocas, el barrido de 180 corridas se estimaba en aproximadamente 11,5 horas en la máquina de trabajo. Al activar <em>early stopping</em> sobre una muestra de configuraciones representativas, la estimación bajó a un orden de 1,8 horas: la enorme mayoría de las configuraciones corta mucho antes de las 1000 épocas.</p>
+
+<p>El análisis de una muestra balanceada de nueve configuraciones mostró una mediana de 80 épocas de parada, un mínimo de 36 y ocho de nueve configuraciones cortando solas. Las configuraciones competitivas aparecían entre las épocas 16 y 303. La única familia que llegaba al tope era la que combinaba SGD con tasa 0,001, y no mejoraba el ranking aunque se entrenara más. Por eso el valor por defecto pasó de 1000 a 500 épocas. El tope no es una meta de entrenamiento: es un presupuesto de terminación para las configuraciones que no convergen.</p>
+
+<h3>CPU frente a GPU</h3>
+<p>La máquina de trabajo tiene una GPU NVIDIA RTX 4050 Laptop de 6 GB, pero el entorno de PyTorch instalado es CPU-only. Más allá de esa limitación, la GPU no habría aportado una mejora significativa: el modelo es minúsculo —alrededor de 1031 parámetros para <em>wine_quality</em>—, los lotes son pequeños (32) y el dataset también. Cada paso es tan chico que el tiempo no lo domina el cálculo numérico sino el <em>overhead</em> de despacho de operaciones y de transferencia de datos. Para redes tan pequeñas y lotes tan chicos, la GPU suele empatar o incluso ir más lento que la CPU. La conclusión fue descartar la GPU y optimizar donde sí había margen: reducir el costo por corrida con <em>early stopping</em> y un tope de épocas más realista.</p>
+
+<h3>Balanceo de clases</h3>
+<p><em>Wine Quality</em> presenta un desbalance extremo entre siete clases: las proporciones van desde menos del 0,2% para la clase minoritaria hasta cerca del 45% para la mayoritaria, con un ratio máximo cercano a 440:1. Ante ese escenario, la accuracy puede ser engañosa: un clasificador que siempre prediga la clase mayoritaria obtiene una exactitud alta sin haber aprendido nada útil. Por eso se incorporó una técnica de balanceo por pesos de clase: la pérdida de cada muestra se multiplica por el peso asignado a su clase, con un peso mayor para la clase minoritaria. Así, equivocarse en la clase minoritaria penaliza más y el modelo se ve obligado a prestarle atención.</p>
+
+<p>La implementación separó el criterio de entrenamiento —ponderado con pesos por frecuencia sobre el conjunto de entrenamiento— del criterio de evaluación y de <em>early stopping</em>, que se mantienen sin ponderar. Esa separación es la que permite comparar los dos brazos sin que el efecto del balanceo se confunda con una fuga de información.</p>
+
+<h2 id="s4-3"><span class="num">4.3</span>Flujo de experimentación y análisis</h2>
+<p>La fase Pre-Benchmark se operó íntegramente desde la línea de comandos. El flujo típico era: registrar la grilla con <em>generate</em>, ejecutar las configuraciones con <em>run</em> —usando <em>multi-seed</em> y <em>early stopping</em>—, comparar contra una línea base explícita, agrupar repeticiones, exportar las tablas y generar el reporte estadístico. Cada comando se podía ejecutar en una sesión distinta porque no compartía estado en memoria con el anterior.</p>
+
+<p>El análisis estadístico se construyó sobre los CSV exportados, no sobre el almacén interno. Esa decisión permite reconstruir el reporte sin volver a entrenar y convierte a los CSV en el contrato de datos del sistema. El análisis agrupa por configuración sin semilla, calcula media, desvío estándar muestral, intervalo de confianza del 95%, pruebas de Welch y Mann-Whitney, delta de Cliff y Kruskal-Wallis. Las corridas fallidas se cuentan pero no alimentan las métricas; las que no alcanzan el mínimo de repeticiones se marcan como insuficientes.</p>
+
+<p>El reporte es un HTML autocontenido: CSS en línea, tablas y ocho figuras embebidas como PNG en base64. No depende de red, fuentes ni imágenes externas. Incluye ranking, distribuciones, diagramas de caja, dispersión de convergencia, histogramas, mapas de calor, curvas de pérdida de validación y un <em>forest plot</em>. El PDF se obtiene imprimiendo ese HTML con Chrome o Edge en modo <em>headless</em>; no se agregó una dependencia de Python para generarlo.</p>
+
+<h2 id="s4-4"><span class="num">4.4</span>Resultados de la suite wine_quality</h2>
+<p>La primera suite completa se ejecutó sobre <em>wine_quality</em> con el espacio de 36 configuraciones, cinco semillas y dos brazos de balanceo: sin balanceo y con <code>class_weight = balanced</code>. El resultado fue un corpus de <strong>360 corridas</strong> organizadas en <strong>72 grupos</strong> (36 configuraciones × 2 brazos), con cinco repeticiones por grupo. Todas las corridas finalizaron: 240 con advertencias metodológicas y 120 limpias. Las advertencias corresponden a combinaciones marcadas como riesgosas, no a fallos.</p>
+
+<table>
+  <thead><tr><th style="width:26%">Brazo</th><th class="num-cell">Accuracy</th><th class="num-cell">Acc. balanceada</th><th class="num-cell">F1 macro</th><th class="num-cell">Pérdida</th><th class="num-cell">Épocas medias</th><th class="num-cell">Tiempo total</th></tr></thead>
+  <tbody>
+    <tr><td>Sin balanceo</td><td class="num-cell">0,5470</td><td class="num-cell">0,2396</td><td class="num-cell">0,2402</td><td class="num-cell">1,0719</td><td class="num-cell">182,4</td><td class="num-cell">39,3 min</td></tr>
+    <tr><td><code>balanced</code></td><td class="num-cell">0,4245</td><td class="num-cell">0,3034</td><td class="num-cell">0,2486</td><td class="num-cell">1,3331</td><td class="num-cell">123,0</td><td class="num-cell">27,2 min</td></tr>
+    <tr><td><b>Diferencia</b></td><td class="num-cell"><b>−0,1225</b></td><td class="num-cell"><b>+0,0638</b></td><td class="num-cell"><b>+0,0084</b></td><td class="num-cell"><b>+0,2612</b></td><td class="num-cell"><b>−59,4</b></td><td class="num-cell"><b>−12,1 min</b></td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 4.1.</b> Medias por brazo en <em>wine_quality</em> (360 corridas). La pérdida reportada en validación y prueba es siempre sin ponderar.</p>
+
+<figure>
+  <img src="assets/fig_wine_classweight.png" alt="Efecto del balanceo de clases en wine_quality">
+  <figcaption><b>Figura 4.1.</b> El balanceo mejora la accuracy balanceada y el F1 macro, pero reduce la accuracy global. Es el trade-off esperable cuando el modelo deja de favorecer a la clase mayoritaria.</figcaption>
+</figure>
+
+<p>La lectura es consistente: el balanceo <strong>mejora la equidad entre clases</strong> —la accuracy balanceada sube 6,4 puntos porcentuales y el F1 macro 0,0084— a costa de una caída de 12,3 puntos en la accuracy global. La comparación pareada por configuración y semilla mostró que el brazo balanceado gana en accuracy balanceada en 166 de 180 pares, con una mediana de mejora de 0,0666, y en F1 macro en 119 de 180 pares. El modelo sin balanceo obtiene una accuracy más alta porque concentra sus predicciones en la clase mayoritaria; el balanceado reparte mejor el error.</p>
+
+<table>
+  <thead><tr><th style="width:26%">Brazo</th><th style="width:28%">Mejor configuración (F1)</th><th class="num-cell">F1</th><th class="num-cell">Accuracy</th><th class="num-cell">Acc. bal.</th></tr></thead>
+  <tbody>
+    <tr><td>Sin balanceo</td><td>tanh · adam · 0,001 · xavier</td><td class="num-cell">0,2714</td><td class="num-cell">0,5584</td><td class="num-cell">0,2606</td></tr>
+    <tr><td><code>balanced</code></td><td>tanh · adam · 0,01 · he</td><td class="num-cell">0,3034</td><td class="num-cell">0,4610</td><td class="num-cell">0,3609</td></tr>
+    <tr><td><code>balanced</code> (mejor acc. bal.)</td><td>tanh · adam · 0,001 · xavier</td><td class="num-cell">0,2830</td><td class="num-cell">0,4351</td><td class="num-cell">0,3666</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 4.2.</b> Mejores configuraciones por brazo en <em>wine_quality</em>, promediadas sobre cinco semillas.</p>
+
+<p>Los valores absolutos de F1 son bajos —alrededor de 0,24 a 0,30— y conviene interpretarlos correctamente. No indican que la infraestructura funcione mal, sino que la tarea es difícil: siete clases, un desbalance extremo y un MLP pequeño. Un F1 macro bajo es esperable cuando el modelo no logra aprender las clases minoritarias. La comparación relevante no es contra un ideal abstracto, sino entre configuraciones bajo el mismo protocolo.</p>
+
+<p>El costo también fue informativo. Las 360 corridas demandaron 66,5 minutos de entrenamiento en total, con una media de 11,1 segundos por corrida y un máximo de 36,7 segundos. La estimación exploratoria de 1,8 horas para 180 corridas se contrastó con un tiempo real de poco más de una hora para 360 corridas: el <em>early stopping</em> no fue un detalle de optimización, fue lo que hizo viable el barrido.</p>
+
+<div class="callout">
+  <span class="label">Hallazgo de la fase</span>
+  <p>La familia <strong>SGD + tasa 0,001</strong> resultó patológica en este problema: cinco de sus seis configuraciones llegaron al tope de épocas con la mejor época pegada al final, y ninguna se acercó a las mejores configuraciones. No era un artefacto del tope: la curva seguía bajando y el límite la truncaba. Esa observación justificó bajar el tope por defecto y, más adelante, tratar a esa familia como un caso de análisis en la interfaz.</p>
+</div>
+
+<p>La suite de <em>wine_quality</em> cumplió su objetivo: validó el pipeline completo, produjo evidencia sobre el efecto del balanceo y dejó identificadas familias problemáticas. Sobre esa base se agregó la selección de dataset por línea de comandos y se ejecutaron las dos suites restantes, que se presentan en el capítulo 6.</p>
+<!-- ============ 5 ============ -->
+<h1 id="s5"><span class="num">5</span>Benchmark definitivo: aplicación y escritorio</h1>
+
+<p>La fase Pre-Benchmark resolvió el problema científico: registrar configuraciones, entrenarlas de forma reproducible, compararlas contra una línea base, agregar repeticiones, exportar tablas y generar un informe. Su interfaz era la línea de comandos. Eso es correcto para un barrido de 36 configuraciones por 5 semillas, pero incómodo para el trabajo exploratorio: probar una combinación, ver la curva de pérdida en vivo, cancelar si va mal y comparar dos o tres corridas sin escribir un comando distinto cada vez. El benchmark definitivo nació de esa fricción.</p>
+
+<h2 id="s5-1"><span class="num">5.1</span>Motivación y alcance de la extensión</h2>
+<p>La aplicación nueva no reemplaza al Pre-Benchmark: lo expone. Se agregó una capa de servidor que traduce HTTP al dominio y un frontend que consume esa API. El benchmark definitivo, entonces, no es un segundo sistema con su propia lógica de entrenamiento; es una fachada sobre el mismo núcleo, para que la evidencia que produce la interfaz sea comparable con la que producen las suites.</p>
+
+<p>La decisión tuvo una consecuencia de alcance: el proyecto dejó de ser solo una infraestructura de consola y pasó a incluir una aplicación web y una aplicación de escritorio. Esa ampliación no estaba en el plan original y se documenta como una desviación en el capítulo 7. Aquí se explica por qué se tomó y cómo se implementó sin duplicar el dominio.</p>
+
+<div class="kpi-grid">
+  <div class="kpi"><div class="v">1</div><div class="l">worker de entrenamiento, por diseño</div></div>
+  <div class="kpi"><div class="v">0</div><div class="l">líneas de lógica de dominio duplicadas</div></div>
+  <div class="kpi"><div class="v">2</div><div class="l">pestañas implementadas</div></div>
+  <div class="kpi"><div class="v">1</div><div class="l">pestaña planificada y deshabilitada</div></div>
+</div>
+
+<h2 id="s5-2"><span class="num">5.2</span>El problema de concurrencia y su solución</h2>
+<p>Entrenar un MLP no es una operación de red: es cómputo intensivo y sostenido. Una corrida puede durar desde unos segundos hasta más de un minuto; en <em>satimage</em>, con el tope de 500 épocas, se midió en torno a 122 segundos. Si ese trabajo se ejecuta en el mismo hilo que atiende las peticiones HTTP, el servidor deja de responder: no se puede consultar el estado, no se puede cancelar y la página parece colgada.</p>
+
+<p>La tentación natural es escribir el endpoint como una corrutina y hacer <em>await</em> del entrenamiento. Eso no funciona. El entrenamiento es código síncrono y bloqueante: recorre épocas y lotes con PyTorch y no tiene puntos de <em>await</em> reales dentro del bucle. Llamarlo desde una corrutina bloquea el <em>event loop</em> hasta que termina. Para ceder el control habría que reescribir el motor con asincronía, y ni PyTorch ni el resto del paquete están diseñados así. Sería una reescritura invasiva del núcleo, justo lo que se quería evitar.</p>
+
+<p>La solución fue el patrón <strong>submit → observar</strong>. El endpoint de creación de corrida no entrena: valida, crea un objeto de trabajo, lo encola en un pool de un solo hilo y responde de inmediato con un identificador. El entrenamiento corre en ese hilo; la página se suscribe a un flujo de eventos y recibe las épocas a medida que se producen. El puente entre ambos mundos es el objeto de trabajo: no es pasivo, es el estado compartido y observable de una corrida. El hilo de entrenamiento escribe en él; el <em>event loop</em> lo lee para transmitir el estado, para cancelar y para componer la respuesta final.</p>
+
+<div class="diagram">
+  <div class="row">
+    <div class="box"><b>Navegador</b>Formulario, curva en vivo, tabla comparativa. Consume el estado; no entrena ni calcula métricas.</div>
+    <div class="box accent"><b>Event loop (asyncio)</b>Atiende HTTP y el flujo SSE. Queda libre porque el cómputo vive fuera.</div>
+    <div class="box"><b>Hilo de entrenamiento</b>Un solo worker. Ejecuta el motor real y publica cada época en el objeto de trabajo.</div>
+    <div class="box"><b>Almacén en disco</b>Metadatos, historial y configuraciones con las mismas garantías del núcleo.</div>
+  </div>
+  <div class="conn">POST /api/runs → 202 + job_id &nbsp;&nbsp;|&nbsp;&nbsp; GET /api/runs/{id}/events → SSE: status · epoch · done · failed</div>
+  <div class="label">La página nunca se congela porque el entrenamiento no ocupa el event loop. La cancelación es una señal cooperativa que el motor consulta al inicio de cada época.</div>
+</div>
+
+<p>El frontend usa <em>Server-Sent Events</em> en lugar de WebSocket. El flujo es unidireccional —del servidor al cliente— y SSE es nativo del navegador, con reconexión automática. No hay canal cliente-servidor por el stream; cancelar usa otro endpoint. La lectura se hace por cursor sobre un registro <em>append-only</em>: el hilo de entrenamiento no puede esperar, y un registro con índice es simple y seguro entre hilos. La latencia es de hasta unos 50 ms y el costo de sondeo es mínimo; además se envía un <em>ping</em> cada 15 segundos para mantener viva la conexión.</p>
+
+<h2 id="s5-3"><span class="num">5.3</span>Un solo worker como decisión de reproducibilidad</h2>
+<p>El sistema rechaza explícitamente un pool con más de un worker. No es una limitación pendiente: es una decisión de reproducibilidad. El motor siembra las fuentes aleatorias de NumPy, PyTorch y CUDA al inicio de cada corrida. Esos sembrados son globales al proceso, y de ellos dependen la partición de datos y la inicialización de pesos. Si dos entrenamientos corrieran a la vez en el mismo proceso, cada uno pisaría el estado global del otro y los resultados dejarían de ser reproducibles. Un solo worker garantiza que cada corrida vea exactamente el generador que sembró, desde la primera hasta la última época.</p>
+
+<p>La consecuencia operativa es que las corridas se serializan. Si llegan tres pedidos, se ejecutan uno tras otro, y el estado <em>queued</em> existe justamente para representar esa espera. Para paralelizar barridos independientes habría que usar procesos, no hilos: cada proceso tiene su propio estado global de generadores. Esa evolución queda planteada como trabajo futuro.</p>
+
+<table>
+  <thead><tr><th style="width:22%">Concepto</th><th style="width:38%">Significado</th><th>Por qué se distingue</th></tr></thead>
+  <tbody>
+    <tr><td>Estado del trabajo</td><td><em>queued</em>, <em>running</em>, <em>completed</em>, <em>failed</em>.</td><td>Describe la cola y el ciclo de vida del pedido.</td></tr>
+    <tr><td>Estado de ejecución</td><td><em>COMPLETED</em>, <em>COMPLETED_WITH_WARNINGS</em>, <em>UNSTABLE</em>, <em>FAILED</em>, <em>INCOMPLETE</em>.</td><td>Describe técnicamente la corrida y es el vocabulario que consume el análisis.</td></tr>
+    <tr><td>Cancelación</td><td>Señal cooperativa consultada al inicio de cada época.</td><td>Una corrida cancelada termina como <em>INCOMPLETE</em>, no como fallo. Abortar a mitad de una época dejaría el modelo y las métricas en un estado inconsistente.</td></tr>
+    <tr><td>Retención</td><td>Últimos 50 trabajos y hasta 2000 eventos por trabajo.</td><td>Evita crecimiento ilimitado de memoria. Lo persistido en disco sobrevive a un reinicio.</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 5.1.</b> Distinciones de estado en la capa de ejecución.</p>
+
+<h2 id="s5-4"><span class="num">5.4</span>Reutilización del dominio y extensión mínima</h2>
+<p>La decisión arquitectónica más importante del servidor es qué <strong>no</strong> hace. No carga datasets por su cuenta, no arma modelos, no entrena, no calcula métricas, no valida reglas metodológicas ni escribe resultados. Todo eso ya existe en el núcleo y está probado. El servidor es una capa de adaptación: recibe HTTP, llama al núcleo y traduce la salida. El único lugar donde se ejecuta entrenamiento es una función de servicio que hace una sola llamada al motor; no hay un segundo bucle de épocas en el servidor.</p>
+
+<p>Para que la interfaz pudiera observar y cancelar sin duplicar el entrenamiento, el motor incorporó dos <em>hooks</em> opcionales. El primero recibe cada registro de época en el momento en que se produce, con la misma forma que una fila del historial. El segundo se consulta al inicio de cada época y devuelve si la corrida debe detenerse. Ambos están diseñados para no cambiar el comportamiento cuando no se usan: la línea de comandos sigue ejecutando el motor exactamente igual, con ambos en nulo. Esa fue toda la extensión que el núcleo necesitó.</p>
+
+<div class="callout">
+  <span class="label">Por qué hooks y no un framework de plugins</span>
+  <p>El núcleo es procedural y no necesita una arquitectura de extensiones. Dos funciones opcionales resuelven el caso sin acoplar el motor a FastAPI, a hilos ni a SSE. Cualquier transporte futuro —otra interfaz, una API externa, un ejecutor distribuido— puede usar los mismos dos puntos de extensión.</p>
+</div>
+
+<p>La validación se mantiene en el dominio, no en el esquema HTTP. El esquema valida la forma —tipos, rangos, valores permitidos—; las reglas metodológicas se consultan al núcleo. Esa separación evita el error clásico de tener dos fuentes de verdad que se desincronizan: si mañana se agrega una activación, se agrega en el dominio y la API la acepta sin tocar el esquema. La respuesta de validación incluye estado, justificación, advertencias y errores; si la configuración es inválida, no se encola nada.</p>
+
+<p>Otros dos detalles completan la adaptación. El primero es la conversión a JSON estricto: los metadatos del motor incluyen objetos de NumPy, rutas y posibles valores no finitos. Un valor no finito se convierte en nulo, una ruta en texto y un arreglo en lista; la frontera HTTP garantiza que lo que sale siempre sea parseable por el navegador. El segundo es el aislamiento del almacén: la interfaz escribe en un directorio propio, separado de la evidencia de las suites. Un trabajo interactivo no puede contaminar los experimentos que sostienen los informes.</p>
+
+<h2 id="s5-5"><span class="num">5.5</span>Interfaz, evidencia y comparación de suites</h2>
+<p>El frontend se sirvió tal cual, sin <em>bundler</em>, sin transpilador y sin <code>node_modules</code>. Es una decisión deliberada: la interfaz es lo bastante pequeña como para no necesitar una cadena de compilación, y servirse como archivos estáticos elimina una fuente de complejidad y de fallos de empaquetado. La lógica del cliente se organiza en un archivo JavaScript que centraliza las llamadas a la API, abre el flujo de eventos y dibuja la curva en un <em>canvas</em> sin librerías.</p>
+
+<p>La aplicación tiene dos pestañas implementadas y una tercera planificada:</p>
+<ul>
+  <li><strong>Corrida individual.</strong> Formulario de configuración, validación en vivo contra el endpoint correspondiente, estimación de costo, avisos sobre la familia de optimizador y tasa elegida, botón de ejecución, curva de pérdida en vivo por SSE, métricas de validación, matriz de confusión, visor de metadatos y comparación de hasta tres corridas de la sesión con remoción por fila.</li>
+  <li><strong>Comparación general.</strong> Lee la evidencia exportada de las suites y muestra, por dataset, las medias reales por combinación de optimizador y tasa. Enlaza a los informes HTML y PDF generados por el análisis. No recalcula estadística inferencial: muestra la que ya se produjo.</li>
+  <li><strong>Funciones de activación.</strong> Presente en la navegación, deshabilitada y rotulada como “planificado”. No se declara como implementada. Es la deuda que corresponde a la Fase 1 del plan original.</li>
+</ul>
+
+<p>La pestaña de comparación general es la que materializa el segundo módulo que el usuario final ve: la evidencia de la corrida de la suite completa en cada dataset. La interfaz no tiene listas fijas de qué configuraciones son malas; las deduce de las corridas reales del dataset seleccionado. Dos decisiones hacen que esa lectura sea honesta. Primero, el ranking es relativo, no un umbral absoluto: un F1 de 0,35 es pésimo en <em>satimage</em> y esperable en <em>wine_quality</em>, así que marcar “familias del fondo” del propio ranking evita comparar peras con manzanas. Segundo, el modo de fallo se infiere de las épocas ejecutadas: una familia con F1 bajo y pocas épocas colapsó temprano; una con F1 bajo y muchas épocas no convergió. Son causas opuestas —tasa demasiado alta frente a tasa demasiado baja— y la interfaz las explica de forma distinta.</p>
+
+<p>La validación en vivo merece una nota. Cada cambio en el formulario se agrupa con un pequeño retardo y se envía al endpoint de validación; el resultado se pinta como advertencia o error, y una configuración inválida bloquea el botón. Esa interacción es posible porque la validación es barata y vive en el dominio: no requiere entrenar ni cargar el dataset completo. La estimación de costo y los avisos de familia usan la evidencia de las suites, no una tabla hardcodeada.</p>
+
+<h2 id="s5-6"><span class="num">5.6</span>Aplicación de escritorio y distribución</h2>
+<p>La aplicación web resolvió el uso interactivo, pero seguía dependiendo de que alguien instalara Python, las dependencias y ejecutara un servidor. Para llevarla a un aula el requisito cambia: descargar un instalador, ejecutarlo y usar la aplicación sin conocimientos técnicos, sin red y sin Docker. La solución no fue reescribir el sistema, sino envolverlo. Electron aporta la ventana y el ciclo de vida; un <em>sidecar</em> de Python empaquetado aporta el motor de entrenamiento y la API; la comunicación entre ambos es HTTP sobre <em>loopback</em>, el mismo contrato que ya usaba el navegador.</p>
+
+<table>
+  <thead><tr><th style="width:24%">Alternativa</th><th style="width:36%">Ventaja</th><th>Costo asumido</th></tr></thead>
+  <tbody>
+    <tr><td>Navegador + lanzador local</td><td>Mínimo esfuerzo; sin runtime extra.</td><td>No es una app con ventana propia; depende del navegador.</td></tr>
+    <tr><td>pywebview + Python en proceso</td><td>Ventana nativa y menos peso.</td><td>WebView distinto por sistema; menos control del ciclo de vida.</td></tr>
+    <tr><td>Tauri + sidecar</td><td>Shell más liviano.</td><td>Toolchain Rust; la parte Python sigue siendo un sidecar.</td></tr>
+    <tr><td><b>Electron + sidecar</b></td><td>Renderizado consistente, ecosistema maduro y reutilización total de la interfaz web.</td><td>Dos runtimes y un instalador grande. Se acepta porque el objetivo es que el usuario no instale nada más.</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 5.2.</b> Alternativas evaluadas para la aplicación de escritorio.</p>
+
+<p>El <em>sidecar</em> es un ejecutable generado con PyInstaller en modo <em>onedir</em>. Adentro lleva el intérprete de Python, PyTorch, FastAPI/uvicorn, el paquete experimental, la interfaz estática, los datasets canónicos y los exports de referencia. El usuario no necesita Python instalado. Electron elige un puerto libre en <code>127.0.0.1</code>, lanza el sidecar con el directorio de datos y el puerto, espera a que el chequeo de salud responda y recién entonces abre la ventana. Al cerrar la ventana escribe una orden de apagado por la entrada estándar; si Electron se cae, el pipe se cierra y el sidecar también termina. Ese detalle evita procesos huérfanos y servidores olvidados consumiendo CPU.</p>
+
+<p>La seguridad se apoya en tres decisiones: el servidor escucha solo en <em>loopback</em>, la ventana tiene aislamiento de contexto y <em>sandbox</em> habilitados, y no existe integración de Node en el renderer. La interfaz no puede leer archivos ni ejecutar procesos; solo hablar HTTP con el sidecar. Los datos se guardan en una carpeta por usuario —<code>%LOCALAPPDATA%</code> en Windows, <code>~/Library/Application Support</code> en macOS, <code>~/.config</code> en Linux— para no escribir en el directorio de instalación, que puede ser de solo lectura. Para que la aplicación funcione offline, los datasets canónicos se versionan con el proyecto y se copian en el primer arranque; los exports y reportes de las suites también se siembran una vez. En runtime no hay descargas ni llamadas a UCI/OpenML.</p>
+
+<p>La aplicación instalada es una foto congelada del repositorio en el momento del <em>build</em>. No lee una rama, no hace <code>git pull</code> y no compila Python en la máquina del usuario. Esa decisión es la que permite que funcione sin Python instalado, pero también la que define cómo se actualiza: mergear a la rama principal no actualiza la app instalada; el cambio llega cuando se recompila el sidecar, se genera un instalador nuevo y el usuario lo instala. El ciclo de actualización es: cambiar el código y validarlo con la suite, recompilar el sidecar con PyInstaller, volver a empaquetar con electron-builder y distribuir el artefacto. Los datos del usuario se conservan porque reinstalar reemplaza el programa, no la carpeta de datos.</p>
+
+<p>La integración continua construye la aplicación en los tres sistemas operativos. La matriz no es decorativa: cada trabajo compila el sidecar en su propio sistema, porque PyInstaller no hace compilación cruzada. Windows produce un instalador NSIS y un ZIP portable; Linux una AppImage y un paquete deb; macOS Apple Silicon un DMG y un ZIP. macOS Intel quedó fuera porque PyTorch ya no publica <em>wheels</em> x86_64 para esa plataforma; la limitación es del stack, no del empaquetado. Cada trabajo ejecuta un <em>smoke test</em> sobre el binario ya empaquetado: lo levanta, consulta el chequeo de salud y entrena una época real por HTTP. Eso valida lo que los tests unitarios no pueden: que PyTorch, FastAPI y el motor funcionen fuera del entorno virtual y en cada sistema operativo. Si el <em>smoke test</em> falla, el instalador no se genera.</p>
+
+<table>
+  <thead><tr><th style="width:22%">Límite asumido</th><th style="width:38%">Consecuencia</th><th>Mitigación / siguiente paso</th></tr></thead>
+  <tbody>
+    <tr><td>Binarios sin firmar</td><td>Advertencias de SmartScreen en Windows y Gatekeeper en macOS.</td><td>Firma Authenticode y notarización, o listas blancas institucionales.</td></tr>
+    <tr><td>Instalador grande</td><td>Unos 300 MB de instalador y cerca de 1 GB instalado; casi todo es PyTorch.</td><td>Distribuir por USB o red interna.</td></tr>
+    <tr><td>Sin actualización automática</td><td>Actualizar exige reinstalar.</td><td>electron-updater y un feed de releases, con firma en macOS.</td></tr>
+    <tr><td>Un solo worker</td><td>Las corridas se serializan.</td><td>Paralelismo real por procesos, no por hilos.</td></tr>
+    <tr><td>Sin autenticación</td><td>No debe exponerse a una red no confiable.</td><td>Uso local o proxy inverso con autenticación si se centraliza.</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 5.3.</b> Límites de la aplicación de escritorio y mitigaciones previstas.</p>
+
+<h2 id="s5-7"><span class="num">5.7</span>Calidad, pruebas e integración continua</h2>
+<p>El repositorio mantiene una suite de <strong>280 casos de prueba automatizados</strong> que cubren el núcleo, el servidor y los contratos de datos. La suite corre offline con datasets en memoria; los tests del servidor montan la aplicación con un almacén temporal, que es exactamente para lo que existe la fábrica de la aplicación. A eso se suman dos controles de calidad: <em>ruff</em> para formato y <em>lint</em>, y <em>mypy</em> para chequeo de tipos. El flujo de integración continua corre esos controles y la suite completa en cada <em>pull request</em> y en cada integración a la rama principal; el flujo de escritorio agrega la construcción y el <em>smoke test</em> en los tres sistemas.</p>
+
+<p>También se agregó una imagen Docker con despliegue local CPU-only. No es la vía principal de uso —la aplicación de escritorio es la que se distribuye— pero permite levantar el servidor en un entorno reproducible sin instalar dependencias a mano. Esa imagen refuerza la separación entre el motor y la interfaz: el mismo contenedor puede servir la API y la interfaz estática.</p>
+
+<div class="callout neutral">
+  <span class="label">Una decisión de producto</span>
+  <p>La tercera pestaña existe en la interfaz pero está deshabilitada y rotulada como planificada. Es una decisión deliberada: mostrar el rumbo sin fingir que está hecho. En un informe de prácticas, esa honestidad es más valiosa que una funcionalidad a medias presentada como completa.</p>
+</div>
+<!-- ============ 6 ============ -->
+<h1 id="s6"><span class="num">6</span>Resultados del benchmark definitivo</h1>
+
+<p>El benchmark definitivo se materializó en tres suites completas. Cada una recorre las 36 configuraciones del espacio con cinco semillas; <em>wine_quality</em> agrega además un segundo brazo con balanceo de clases. En total se completaron <strong>720 corridas</strong> y <strong>144 grupos</strong> de repetición. Este capítulo presenta el corpus, los resultados por dataset y una lectura transversal. Las cifras provienen de las tablas maestras exportadas y de los reportes estadísticos; se expresan como medias sobre las repeticiones de cada configuración.</p>
+
+<h2 id="s6-1"><span class="num">6.1</span>Corpus experimental</h2>
+<table>
+  <thead><tr><th style="width:20%">Suite</th><th style="width:12%">Dataset</th><th class="num-cell">Corridas</th><th class="num-cell">Grupos</th><th style="width:16%">Balanceo</th><th class="num-cell">F1 medio</th><th class="num-cell">Mejor F1</th><th class="num-cell">Tiempo</th></tr></thead>
+  <tbody>
+    <tr><td>exp-sweep-01</td><td>wine_quality</td><td class="num-cell">360</td><td class="num-cell">72</td><td>none + balanced</td><td class="num-cell">0,2444</td><td class="num-cell">0,3034</td><td class="num-cell">66,5 min</td></tr>
+    <tr><td>exp-sweep-02</td><td>satimage</td><td class="num-cell">180</td><td class="num-cell">36</td><td>none</td><td class="num-cell">0,8454</td><td class="num-cell">0,8852</td><td class="num-cell">63,9 min</td></tr>
+    <tr><td>exp-sweep-03</td><td>vehicle</td><td class="num-cell">180</td><td class="num-cell">36</td><td>none</td><td class="num-cell">0,7456</td><td class="num-cell">0,8382</td><td class="num-cell">15,8 min</td></tr>
+    <tr><td><b>Total</b></td><td><b>3 datasets</b></td><td class="num-cell"><b>720</b></td><td class="num-cell"><b>144</b></td><td>—</td><td class="num-cell">—</td><td class="num-cell">—</td><td class="num-cell"><b>146,2 min</b></td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 6.1.</b> Corpus experimental definitivo. El tiempo es la suma del tiempo de entrenamiento registrado por corrida.</p>
+
+<p>Las 720 corridas finalizaron correctamente: no hubo fallos. Los estados registrados son <em>COMPLETED</em> y <em>COMPLETED_WITH_WARNINGS</em>; las advertencias provienen de combinaciones marcadas como riesgosas —por ejemplo, Adam con tasas altas o He con Sigmoid— y no de errores de ejecución. Esa distinción es importante: un benchmark con advertencias no es un benchmark fallido; es un benchmark que conserva la memoria de los riesgos que decidió explorar.</p>
+
+<figure>
+  <img src="assets/fig_f1_dataset.png" alt="F1 macro medio por dataset">
+  <figcaption><b>Figura 6.1.</b> F1 macro medio por dataset. La escala del problema cambia por completo entre <em>wine_quality</em> y los otros dos; comparar valores absolutos entre datasets no es válido.</figcaption>
+</figure>
+
+<p>La diferencia de escala es el primer hallazgo. Un F1 de 0,24 en <em>wine_quality</em> no es comparable con un F1 de 0,85 en <em>satimage</em>: el primero refleja una tarea de siete clases con desbalance extremo; el segundo, una tarea de seis clases con clases razonablemente representadas. Por eso el sistema no calcula un <em>ranking</em> global entre datasets ni un puntaje compuesto. Cada suite se interpreta dentro de su propio régimen.</p>
+
+<h2 id="s6-2"><span class="num">6.2</span>wine_quality: desbalanceo y balanceo</h2>
+<p><em>Wine_quality</em> aportó el corpus más grande y el único con dos brazos de balanceo. Los resultados detallados se presentaron en la sección 4.4; aquí interesa su lugar en el corpus definitivo. El dataset tiene 4.898 muestras, 11 features y 7 clases, con un ratio de desbalance cercano a 440:1. Es el caso que más exige al sistema: obliga a mirar métricas distintas de la accuracy y a tratar el balanceo como una dimensión controlada del protocolo.</p>
+
+<p>El mejor F1 medio del corpus se obtuvo con <strong>tanh · Adam · lr 0,01 · He</strong> en el brazo balanceado: 0,3034, con una accuracy de 0,4610 y una accuracy balanceada de 0,3609, en 45,8 épocas promedio. En el brazo sin balanceo, el mejor fue <strong>tanh · Adam · lr 0,001 · Xavier</strong>, con F1 0,2714, accuracy 0,5584 y accuracy balanceada 0,2606, en 77,6 épocas. La comparación entre brazos ya mostró que el balanceo mejora la equidad entre clases y reduce la accuracy global; el corpus definitivo confirma que ese trade-off es sistemático, no un caso aislado.</p>
+
+<div class="callout">
+  <span class="label">Lectura correcta del resultado</span>
+  <p>El F1 bajo de <em>wine_quality</em> no debe leerse como un fracaso del modelo ni de la infraestructura. Es la consecuencia de una tarea difícil con un modelo deliberadamente pequeño. Lo que el benchmark demuestra es que el sistema puede distinguir configuraciones incluso en un régimen difícil, y que el balanceo cambia el perfil de errores de forma predecible.</p>
+</div>
+
+<h2 id="s6-3"><span class="num">6.3</span>satimage: muchas features, seis clases</h2>
+<p><em>Satimage</em> tiene 6.430 muestras, 36 features y 6 clases, con un desbalance moderado (ratio máximo aproximado 2,45). Es el dataset de mayor dimensión de entrada y el que produce los valores absolutos más altos. Se ejecutó con el brazo sin balanceo, porque el desbalance no era extremo. El corpus fue de 180 corridas y 36 grupos.</p>
+
+<table>
+  <thead><tr><th style="width:30%">Configuración</th><th class="num-cell">F1 macro</th><th class="num-cell">Desvío</th><th class="num-cell">Accuracy</th><th class="num-cell">Acc. bal.</th><th class="num-cell">Épocas</th></tr></thead>
+  <tbody>
+    <tr><td>tanh · sgd · 0,1 · xavier</td><td class="num-cell">0,8852</td><td class="num-cell">0,0054</td><td class="num-cell">0,9051</td><td class="num-cell">0,8815</td><td class="num-cell">61,6</td></tr>
+    <tr><td>relu · adam · 0,001 · xavier</td><td class="num-cell">0,8841</td><td class="num-cell">0,0128</td><td class="num-cell">0,9047</td><td class="num-cell">0,8790</td><td class="num-cell">64,6</td></tr>
+    <tr><td>relu · adam · 0,001 · he</td><td class="num-cell">0,8836</td><td class="num-cell">0,0122</td><td class="num-cell">0,9040</td><td class="num-cell">0,8796</td><td class="num-cell">72,4</td></tr>
+    <tr><td><i>Peor: sigmoid · sgd · 0,001 · he</i></td><td class="num-cell">0,6903</td><td class="num-cell">0,0090</td><td class="num-cell">0,8095</td><td class="num-cell">0,7145</td><td class="num-cell">500,0</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 6.2.</b> Mejores y peor configuraciones en <em>satimage</em>, promediadas sobre cinco semillas.</p>
+
+<p>La brecha entre la mejor y la peor configuración es de casi 20 puntos de F1, y la peor llega al tope de 500 épocas sin converger. Eso muestra que el dataset tiene suficiente dificultad para discriminar configuraciones, pero también que algunas combinaciones son claramente inadecuadas. La familia <strong>Sigmoid + SGD + lr 0,001</strong> vuelve a aparecer como patológica, ahora en un dataset distinto.</p>
+
+<p>El tiempo total fue de 63,9 minutos, con una media de 21,3 segundos por corrida y un máximo de 122 segundos. Es la suite más costosa por corrida, coherente con sus 36 features y sus 500 épocas potenciales. Aun así, el <em>early stopping</em> mantuvo el corpus dentro de un presupuesto razonable.</p>
+
+<h2 id="s6-4"><span class="num">6.4</span>vehicle: dataset pequeño y estable</h2>
+<p><em>Vehicle</em> tiene 846 muestras, 18 features y 4 clases, con un desbalance muy leve (ratio 1,10). Es el dataset más pequeño del corpus definitivo y el más rápido de entrenar: 15,8 minutos para 180 corridas, con una media de 5,3 segundos. También es el más variable en términos relativos: algunas configuraciones alcanzan F1 superior a 0,83 y otras caen por debajo de 0,32.</p>
+
+<table>
+  <thead><tr><th style="width:30%">Configuración</th><th class="num-cell">F1 macro</th><th class="num-cell">Desvío</th><th class="num-cell">Accuracy</th><th class="num-cell">Acc. bal.</th><th class="num-cell">Épocas</th></tr></thead>
+  <tbody>
+    <tr><td>tanh · sgd · 0,01 · xavier</td><td class="num-cell">0,8382</td><td class="num-cell">0,0292</td><td class="num-cell">0,8376</td><td class="num-cell">0,8389</td><td class="num-cell">476,0</td></tr>
+    <tr><td>tanh · adam · 0,001 · xavier</td><td class="num-cell">0,8327</td><td class="num-cell">0,0330</td><td class="num-cell">0,8318</td><td class="num-cell">0,8330</td><td class="num-cell">179,2</td></tr>
+    <tr><td>sigmoid · adam · 0,01 · xavier</td><td class="num-cell">0,8318</td><td class="num-cell">0,0342</td><td class="num-cell">0,8318</td><td class="num-cell">0,8331</td><td class="num-cell">87,8</td></tr>
+    <tr><td><i>Peor: sigmoid · sgd · 0,001 · xavier</i></td><td class="num-cell">0,3164</td><td class="num-cell">0,0550</td><td class="num-cell">0,3741</td><td class="num-cell">0,3742</td><td class="num-cell">500,0</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 6.3.</b> Mejores y peor configuraciones en <em>vehicle</em>, promediadas sobre cinco semillas.</p>
+
+<p>El detalle interesante es que la mejor configuración llega a 476 épocas: no es una convergencia temprana, sino un entrenamiento largo que sigue mejorando. Eso refuerza la idea de que el tope de 500 épocas es un presupuesto y no una meta: en un dataset pequeño, algunas configuraciones necesitan casi todo el presupuesto para alcanzar su mejor punto. La peor, en cambio, agota las 500 épocas sin acercarse.</p>
+
+<figure>
+  <img src="assets/fig_epochs.png" alt="Distribución de épocas ejecutadas por dataset">
+  <figcaption><b>Figura 6.2.</b> Distribución de épocas ejecutadas. La mediana es baja en los tres datasets, pero las colas muestran configuraciones que agotan el presupuesto. La media no alcanza para describir el costo: hay que mirar la distribución.</figcaption>
+</figure>
+
+<h2 id="s6-5"><span class="num">6.5</span>Lectura transversal</h2>
+<p>La comparación entre datasets permite extraer observaciones descriptivas. No son conclusiones causales: los efectos marginales mezclan configuraciones y semillas, y la comparación controlada de activaciones sigue pendiente. Aun así, algunas regularidades son suficientemente consistentes como para orientar el trabajo futuro.</p>
+
+<figure>
+  <img src="assets/fig_activation_marginal.png" alt="F1 macro medio por activación y dataset">
+  <figcaption><b>Figura 6.3.</b> F1 macro medio por función de activación y dataset. Tanh lidera en los tres casos, pero la ventaja sobre ReLU es pequeña y no debe interpretarse como causal.</figcaption>
+</figure>
+
+<table>
+  <thead><tr><th style="width:26%">Observación</th><th style="width:37%">Evidencia</th><th>Lectura</th></tr></thead>
+  <tbody>
+    <tr><td>Tanh lidera el F1 marginal</td><td>0,2573 en wine; 0,8564 en satimage; 0,7833 en vehicle.</td><td>Es la señal más consistente del corpus, pero es descriptiva: no se aisló la activación del resto de las dimensiones.</td></tr>
+    <tr><td>ReLU es competitiva</td><td>0,2420; 0,8490; 0,7491. En satimage queda a menos de un punto de Tanh.</td><td>La diferencia entre las dos primeras no es grande; la elección depende del costo y del régimen.</td></tr>
+    <tr><td>Sigmoid pierde terreno</td><td>0,2339; 0,8309; 0,7043. Es la peor marginal en vehicle.</td><td>Coherente con problemas de gradientes y saturación, aunque el corpus no permite aislar la causa.</td></tr>
+    <tr><td>SGD + lr 0,001 es patológica</td><td>Peor configuración en satimage y vehicle; llega al tope de 500 épocas.</td><td>La tasa es demasiado baja para ese optimizador en estos problemas. Es una propiedad del espacio, no un artefacto del tope.</td></tr>
+    <tr><td>Adam domina en vehicle</td><td>F1 marginal 0,7795 frente a 0,7116 de SGD.</td><td>En un dataset pequeño, la adaptación por parámetro de Adam parece más robusta; en satimage la diferencia es mínima.</td></tr>
+    <tr><td>No hay configuración universal</td><td>Las mejores configuraciones difieren entre datasets.</td><td>El dataset es una variable de primer orden. Un ranking global entre datasets sería engañoso.</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 6.4.</b> Observaciones transversales del corpus definitivo.</p>
+
+<p>La observación más importante para el proyecto es la última: <strong>no existe una configuración universalmente superior</strong>. La mejor configuración de <em>satimage</em> —tanh · SGD · 0,1 · Xavier— no es la mejor de <em>vehicle</em> —tanh · SGD · 0,01 · Xavier— ni la de <em>wine_quality</em>. Esa es, en cierto sentido, la justificación del benchmark: si una sola configuración ganara en todos los regímenes, la infraestructura de comparación tendría poco para aportar. La variación entre datasets es la que hace necesaria una metodología.</p>
+
+<h2 id="s6-6"><span class="num">6.6</span>La comparación general en la aplicación</h2>
+<p>La pestaña de comparación general de la aplicación es la traducción visual de este corpus. No vuelve a entrenar ni recalcula la estadística: lee las tablas exportadas y los informes generados por el análisis, y presenta por dataset las medias reales por combinación de optimizador y tasa. También enlaza los informes HTML y PDF, de modo que un usuario puede pasar de una tabla resumen al informe completo sin salir de la aplicación.</p>
+
+<p>La pestaña incorpora dos ayudas interpretativas. La primera es el ranking relativo: marca las familias que quedan en el fondo del ranking del dataset seleccionado, sin usar un umbral absoluto. La segunda es la inferencia del modo de fallo a partir de las épocas ejecutadas: una familia con F1 bajo y pocas épocas colapsó temprano; una con F1 bajo y muchas épocas no convergió. Esa distinción es útil porque las causas son opuestas y las acciones correctivas también: en el primer caso hay que revisar la tasa o la inicialización; en el segundo, el presupuesto de entrenamiento o la tasa demasiado baja.</p>
+
+<p>Es importante señalar lo que la pestaña <strong>no</strong> hace: no declara una configuración ganadora, no calcula un puntaje compuesto y no compara valores absolutos entre datasets. Su función es evidenciar la corrida de la suite completa y facilitar la lectura comparativa dentro de cada régimen. La comparación controlada de funciones de activación, que era la Fase 1 del plan original, sigue siendo una funcionalidad pendiente y por eso la tercera pestaña está deshabilitada.</p>
+<!-- ============ 7 ============ -->
+<h1 id="s7"><span class="num">7</span>Discusión: desviaciones, límites y trabajo futuro</h1>
+
+<p>Un informe de prácticas que solo enumerara lo construido sería incompleto. Tan importante como lo implementado es lo que se decidió no hacer, lo que se postergó y lo que cambió respecto del plan. Este capítulo contrasta explícitamente la planificación original con la implementación, analiza las desviaciones principales y enumera los límites que condicionan la lectura de los resultados.</p>
+
+<h2 id="s7-1"><span class="num">7.1</span>Planificado frente a implementado</h2>
+<table class="compact">
+  <thead><tr><th style="width:25%">Elemento planificado</th><th style="width:19%">Estado</th><th style="width:30%">Implementación real</th><th>Motivo / consecuencia</th></tr></thead>
+  <tbody>
+    <tr><td>Fase 1: comparación controlada de funciones de activación</td><td><span class="tag no">Pendiente</span></td><td>Pestaña “Funciones de activación” deshabilitada y rotulada como planificada. No hay experimento controlado de activaciones.</td><td>Se priorizó la infraestructura, el corpus completo y la aplicación. Sin esta fase no hay atribución causal del efecto de la activación.</td></tr>
+    <tr><td>Fase 2: interacciones seleccionadas</td><td><span class="tag partial">Reformulada</span></td><td>Se ejecutó el espacio completo de 36 configuraciones con 5 semillas sobre tres datasets, más dos brazos de balanceo en wine_quality.</td><td>El early stopping hizo viable el barrido completo. Se ganó cobertura, se perdió la focalización en hipótesis específicas.</td></tr>
+    <tr><td>Datasets: Banknote, Wine, Wine Quality</td><td><span class="tag partial">Cambiado</span></td><td>Solo se conservó wine_quality. Se incorporaron satimage y vehicle. Los datasets restantes (waveform_5000, segment y digits) quedaron registrados, pero fuera del menú de la app.</td><td>Los tres primeros se usaron en la prueba exploratoria. Los definitivos buscan tres regímenes complementarios.</td></tr>
+    <tr><td>Una o dos arquitecturas de referencia</td><td><span class="tag ok">Acotado</span></td><td>Un único MLP con capas ocultas [32, 16], entrada y salida derivadas del dataset.</td><td>Fijar la capacidad preserva la comparabilidad. Cambiarla por dataset habría confundido arquitectura con rendimiento.</td></tr>
+    <tr><td>Batch de 32 o 64</td><td><span class="tag ok">Fijado</span></td><td>Batch 32 en todo el corpus.</td><td>Evita multiplicar combinaciones y mantiene el mismo régimen de actualización.</td></tr>
+    <tr><td>Métricas de recursos y energía</td><td><span class="tag partial">Parcial</span></td><td>Se registran tiempo, cantidad de parámetros, épocas y entorno. No se mide memoria, uso de GPU ni energía.</td><td>El entorno es CPU-only y no ofrece mediciones energéticas confiables. Se prefirió no reportar datos dudosos.</td></tr>
+    <tr><td>Repetición de una selección de experimentos</td><td><span class="tag ok">Ampliado</span></td><td>Cinco semillas fijas para las 36 configuraciones de cada suite.</td><td>El costo se volvió manejable con early stopping. Se gana estabilidad, se pierde la posibilidad de explorar más configuraciones.</td></tr>
+    <tr><td>Alcance: infraestructura de consola</td><td><span class="tag partial">Ampliado</span></td><td>Aplicación web con SSE y aplicación de escritorio con Electron y sidecar Python.</td><td>Extensión no prevista, motivada por el uso exploratorio y la distribución en aula. Reutiliza el mismo núcleo.</td></tr>
+    <tr><td>Tres estados de validación</td><td><span class="tag ok">Implementado</span></td><td>Valid, Warning e Invalid, con justificación. Ninguna combinación se bloqueó de entrada.</td><td>Se conservó la decisión de explorar antes de excluir.</td></tr>
+    <tr><td>Línea base documentada</td><td><span class="tag ok">Implementado</span></td><td>ReLU + Adam + lr 0,001 + He, seleccionable de forma explícita.</td><td>La línea base nunca se adivina: se elige por corrida, por configuración o por el valor documentado.</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 7.1.</b> Contraste entre la planificación y la implementación efectiva.</p>
+
+<h2 id="s7-2"><span class="num">7.2</span>Análisis de las desviaciones principales</h2>
+
+<h3>La comparación de funciones de activación quedó pendiente</h3>
+<p>Es la desviación más relevante para la lectura científica del trabajo. El plan original preveía una Fase 1 en la que la activación fuera la única variable experimental, con el resto de las condiciones fijas. Esa fase no se implementó. Lo que existe es un <strong>comparador de configuraciones individuales</strong>, donde el usuario elige las cuatro dimensiones y entrena una corrida, y un <strong>módulo de evidencia de las suites completas</strong>, que muestra los resultados agregados de las 36 configuraciones en cada dataset.</p>
+
+<p>La diferencia no es menor. Los efectos marginales de la Figura 6.3 —Tanh por delante de ReLU y Sigmoid en los tres datasets— son descriptivos: mezclan activaciones con distintos optimizadores, tasas e inicializaciones. No permiten afirmar que Tanh sea mejor <em>por ser Tanh</em>, porque no se aisló la variable. Para eso haría falta el experimento controlado que quedó pendiente. El informe presenta esa señal como orientación, no como conclusión causal.</p>
+
+<p>La postergación tuvo una justificación de prioridades: el tiempo se invirtió en construir el corpus completo, el análisis estadístico y la aplicación. También tuvo un costo: la pestaña de activaciones quedó como una deuda visible. La decisión de dejarla deshabilitada, en lugar de simularla o presentarla a medias, es coherente con el principio de honestidad metodológica que atraviesa el proyecto.</p>
+
+<h3>Los datasets definitivos no son los del análisis previo</h3>
+<p>El documento de criterios evaluó Banknote, Wine y Wine Quality. Esos tres se usaron en la primera prueba exploratoria. De ese conjunto, solo <strong>wine_quality</strong> pasó al benchmark definitivo. Los otros dos quedaron fuera por razones que ya estaban anticipadas: Banknote es binario y de solo cuatro features; Wine tiene 178 registros, demasiado pocos para un benchmark con muchas repeticiones. Los criterios, en cambio, se conservaron y se aplicaron a la nueva selección.</p>
+
+<p>Los datasets definitivos fueron <em>wine_quality</em>, <em>satimage</em> y <em>vehicle</em>. La elección buscó tres regímenes complementarios: desbalance extremo y siete clases (wine), muchas features y seis clases con desbalance moderado (satimage), y un dataset pequeño, balanceado y de cuatro clases (vehicle). Esa diversidad es más informativa que repetir tres datasets del mismo tipo. También es una limitación: los tres son datos tabulares de clasificación; no hay imágenes, texto ni series temporales.</p>
+
+<div class="callout warn">
+  <span class="label">Trazabilidad de la decisión</span>
+  <p>La distinción entre “datasets del análisis previo” y “datasets del benchmark definitivo” es fácil de perder al leer la documentación. El análisis previo dejó criterios y una prueba exploratoria; el benchmark definitivo dejó un corpus distinto, elegido con esos criterios. Este informe separa ambos momentos de forma explícita para evitar la lectura equivocada de que los tres candidatos iniciales son los tres datasets finales.</p>
+</div>
+
+<h3>Se ejecutó el espacio completo en lugar de una selección de interacciones</h3>
+<p>La Fase 2 preveía analizar un conjunto limitado de combinaciones relevantes a partir de los resultados del Pre-Benchmark. En la práctica se ejecutó el espacio completo de 36 configuraciones con cinco semillas en cada dataset. La decisión se apoyó en una razón empírica: el <em>early stopping</em> redujo tanto el costo que el barrido completo dejó de ser prohibitivo. Se ganó cobertura y sistematicidad; se perdió la focalización en hipótesis específicas que habría tenido una selección de interacciones.</p>
+
+<p>El resultado es un corpus más adecuado para describir el espacio que para confirmar una hipótesis puntual. Esa es una diferencia de naturaleza, no solo de tamaño. Un diseño de interacciones seleccionadas habría permitido estudiar trade-offs con más profundidad y menos ruido; el barrido completo permite ver el panorama, pero deja la interpretación causal en manos de análisis posteriores.</p>
+
+<h3>El alcance se amplió con una interfaz y una aplicación de escritorio</h3>
+<p>La planificación original no incluía una interfaz gráfica. La ampliación se justificó por el uso: la consola es eficiente para barridos, pero incómoda para explorar una combinación, ver la curva en vivo y cancelar. La aplicación web resolvió esa fricción y, más tarde, la aplicación de escritorio resolvió la distribución en un aula sin exigir Python instalado.</p>
+
+<p>La ampliación tuvo un costo de complejidad —concurrencia, SSE, empaquetado, CI multiplataforma— y un beneficio de reutilización: el servidor no duplica el dominio, y la aplicación de escritorio no reescribe la interfaz. Esa disciplina evitó que la expansión se convirtiera en un segundo sistema. Aun así, la interfaz introdujo límites propios: un solo worker, jobs en memoria, almacén separado y ausencia de autenticación.</p>
+
+<h3>Se redujeron las métricas de recursos</h3>
+<p>El análisis previo contemplaba memoria, uso de CPU/GPU y energía. La implementación registra tiempo, cantidad de parámetros, épocas y entorno, pero no mide memoria ni energía. La decisión fue explícita: el entorno es CPU-only y no ofrece mediciones energéticas confiables; reportar un número dudoso habría sido peor que no reportarlo. La consecuencia es que el análisis de costo se limita al tiempo y al número de parámetros.</p>
+
+<h2 id="s7-3"><span class="num">7.3</span>Límites del estudio</h2>
+<ul>
+  <li><strong>Una sola arquitectura.</strong> Todos los resultados corresponden a un MLP de dos capas ocultas con capacidad fija. No se puede generalizar a redes convolucionales, recurrentes, transformers ni a arquitecturas con otra capacidad.</li>
+  <li><strong>Tres datasets tabulares.</strong> El corpus cubre tres regímenes de clasificación tabular, pero no imágenes, texto, series temporales ni problemas de regresión. La diversidad es real, pero acotada.</li>
+  <li><strong>Comparación de activaciones pendiente.</strong> Sin la Fase 1 no hay atribución causal del efecto de la activación. Los efectos marginales son descriptivos.</li>
+  <li><strong>Resultados descriptivos.</strong> El reporte incluye contrastes inferenciales, pero este informe no extrae conclusiones sustantivas de ellos. La interpretación estadística completa queda como trabajo posterior.</li>
+  <li><strong>Una única partición por semilla.</strong> No se usó validación cruzada <em>k-fold</em>. Las cinco semillas cubren la variabilidad de la partición, pero no reemplazan un esquema de validación cruzada.</li>
+  <li><strong>Cinco semillas.</strong> Es un compromiso razonable, no una garantía de precisión para configuraciones muy inestables. Algunos grupos muestran dispersión alta.</li>
+  <li><strong>CPU-only y sin medición energética.</strong> El tiempo depende de la máquina y no se reporta consumo. La comparación de costo entre configuraciones es relativa al entorno.</li>
+  <li><strong>Un solo worker y jobs en memoria.</strong> Las corridas se serializan y un reinicio pierde los trabajos en vuelo. Lo persistido sobrevive, pero la cola no es durable.</li>
+  <li><strong>Almacén de la UI separado.</strong> Las corridas interactivas no se incorporan automáticamente a la comparación general; para eso hay que exportarlas.</li>
+  <li><strong>Sin autenticación ni actualización automática.</strong> La aplicación es una herramienta local. No debe exponerse a una red no confiable y actualizarla exige reinstalar.</li>
+  <li><strong>Sin búsqueda avanzada de hiperparámetros.</strong> El espacio es una grilla acotada. No hay optimización bayesiana, búsqueda aleatoria ni búsqueda de arquitectura; eso quedó fuera del alcance por diseño.</li>
+</ul>
+
+<h2 id="s7-4"><span class="num">7.4</span>Trabajo futuro</h2>
+<p>El trabajo futuro se ordena por impacto sobre el valor científico y sobre la operación del sistema.</p>
+<ol>
+  <li><strong>Implementar la Fase 1.</strong> Agregar la pestaña de funciones de activación con un experimento controlado: misma arquitectura, mismo optimizador, misma tasa y misma inicialización, variando solo la activación. Ese es el paso que falta para convertir la señal descriptiva de Tanh en una conclusión atribuible.</li>
+  <li><strong>Paralelizar por procesos.</strong> Reemplazar el pool de un hilo por un pool de procesos. Cada proceso tiene su propio estado global de generadores, así que la reproducibilidad se mantiene y los barridos se aceleran.</li>
+  <li><strong>Persistir la cola de trabajos.</strong> Guardar el estado de los jobs en una base local para sobrevivir reinicios y poder reanudar o auditar.</li>
+  <li><strong>Lanzar suites desde la interfaz.</strong> Exponer el barrido completo como un trabajo de suite con progreso agregado, en lugar de una corrida por vez.</li>
+  <li><strong>Integrar las corridas de la UI al análisis.</strong> Permitir exportar una corrida interactiva y agregarla al corpus de evidencia, para que la comparación general incluya lo exploratorio.</li>
+  <li><strong>Ampliar el corpus.</strong> Incorporar imágenes, texto o series temporales, y más de una arquitectura, para evaluar la generalidad de las conclusiones.</li>
+  <li><strong>Medir costo con más rigor.</strong> Agregar memoria, uso de CPU/GPU y, cuando el entorno lo permita, energía; repetir las mediciones en distintas máquinas para separar el efecto del hardware.</li>
+  <li><strong>Endurecer la distribución.</strong> Firma de binarios, notarización en macOS, actualización automática y autenticación si la aplicación se expone fuera de localhost.</li>
+</ol>
+
+<!-- ============ 8 ============ -->
+<h1 id="s8"><span class="num">8</span>Conclusiones</h1>
+
+<p>El trabajo cumplió el objetivo general: construir una infraestructura reproducible para registrar, ejecutar, comparar y analizar experimentos de redes neuronales, y extenderla hacia una aplicación interactiva y distribuible. El resultado no es una red neuronal nueva ni una receta universal de hiperparámetros; es un laboratorio que permite sostener afirmaciones sobre configuraciones con evidencia trazable.</p>
+
+<p>La primera conclusión es que <strong>la trazabilidad no es un agregado, es una condición del experimento</strong>. Sin un registro de la configuración completa, la versión del dataset y el entorno, un resultado es una anécdota. El sistema hizo de esa condición una propiedad estructural: las corridas no se pueden sobrescribir, los registros son <em>append-only</em> y los reportes se reconstruyen desde los datos exportados.</p>
+
+<p>La segunda es que <strong>la comparabilidad exige renunciar a comparar todo</strong>. El espacio se acotó a 36 configuraciones; la arquitectura se fijó; el batch se fijó; las métricas de energía se dejaron fuera cuando no había medición confiable. Esas renuncias no empobrecieron el trabajo: lo hicieron interpretable. Un benchmark que promete medir todo termina midiendo nada con precisión.</p>
+
+<p>La tercera es que <strong>las desviaciones fueron parte del método</strong>. La fase de activaciones quedó pendiente, los datasets cambiaron, el alcance se amplió con una interfaz y una aplicación de escritorio. Ninguna de esas decisiones fue accidental. Cada una respondió a una restricción o a una oportunidad, y quedó documentada. El valor del informe no está en ocultarlas, sino en mostrar por qué se tomaron y qué consecuencias tienen.</p>
+
+<p>La cuarta es que <strong>los resultados del corpus son descriptivos, no concluyentes</strong>. Se observaron regularidades —Tanh con mejor F1 marginal, SGD con tasa 0,001 como familia patológica, Adam más robusto en <em>vehicle</em>, ausencia de una configuración universal—, pero la atribución causal requiere la comparación controlada que quedó pendiente. Presentar esas observaciones como conclusiones fuertes sería un error metodológico; presentarlas como orientación para el trabajo futuro es su lugar correcto.</p>
+
+<p>La quinta es que <strong>la interfaz y la distribución multiplican el valor de la infraestructura</strong>. Una herramienta de consola es correcta para un barrido, pero no para explorar. La aplicación web y la aplicación de escritorio acercan el sistema a un usuario no técnico sin duplicar el dominio. Esa reutilización —un solo motor, varias fachadas— es la decisión de arquitectura que más valor aportó en la segunda etapa.</p>
+
+<p>En términos de aprendizaje profesional, el trabajo combinó investigación metodológica, ingeniería de software, análisis de datos, diseño de interfaces y distribución multiplataforma. La parte más valiosa no fue escribir el código, sino aprender a distinguir qué se puede afirmar con la evidencia disponible y qué no. Esa distinción es, en definitiva, lo que separa un experimento de una demostración.</p>
+
+<div class="callout">
+  <span class="label">Cierre</span>
+  <p>El sistema queda en un estado operable y documentado: 720 corridas persistidas, tres suites definitivas, un informe estadístico reproducible, una aplicación web funcional y una aplicación de escritorio empaquetada para Windows, Linux y macOS. La deuda principal —la comparación controlada de funciones de activación— está identificada, delimitada y lista para ser abordada en la próxima iteración.</p>
+</div>
+<!-- ============ SOURCES ============ -->
+<h1 id="sources">Fuentes y artefactos consultados</h1>
+
+<p>El informe se construyó a partir de los documentos de análisis previo y de explicación del proyecto, y se contrastó con el repositorio y con los artefactos persistidos. La tabla siguiente resume el aporte de cada fuente y el uso que se le dio en este documento.</p>
+
+<table>
+  <thead><tr><th style="width:30%">Fuente</th><th style="width:38%">Aporte principal</th><th>Uso en el informe</th></tr></thead>
+  <tbody>
+    <tr><td><b>Delimitación del alcance experimental</b><br><span class="small">Análisis previo a la implementación</span></td><td>Preguntas de diseño, variables principales/secundarias/controladas, métricas, condiciones de reproducibilidad, plan de dos fases y límites del proyecto.</td><td>Capítulo 2 y protocolo del capítulo 3.</td></tr>
+    <tr><td><b>Filtrado de combinaciones</b><br><span class="small">Análisis previo a la implementación</span></td><td>Distinción entre combinación incompatible y poco conveniente, tres estados de validación, tabla de compatibilidad y decisiones del pre-benchmarking.</td><td>Sección 2.4 y validación del capítulo 3.</td></tr>
+    <tr><td><b>Criterios para la elección del dataset</b><br><span class="small">Análisis previo a la implementación</span></td><td>Criterios de selección y evaluación de Banknote, Wine y Wine Quality.</td><td>Sección 2.5 y análisis de desviaciones del capítulo 7.</td></tr>
+    <tr><td><b>Explicación del proyecto — Pre-Benchmark</b><br><span class="small">Documento técnico, 23 pp.</span></td><td>Pipeline de seis etapas, decisiones metodológicas, protocolo multi-semilla, early stopping, CPU/GPU, class_weight, análisis estadístico y resultados iniciales.</td><td>Capítulos 3 y 4.</td></tr>
+    <tr><td><b>Explicación del proyecto — Benchmark definitivo</b><br><span class="small">Documento técnico, 24 pp.</span></td><td>Concurrencia, servidor FastAPI, SSE, frontend, aplicación de escritorio, sidecar, empaquetado y CI.</td><td>Capítulo 5 y sección 5.6.</td></tr>
+    <tr><td><b>Repositorio y suite de pruebas</b><br><span class="small">Código, configuración, CI y 280 tests</span></td><td>Contratos, valores por defecto, protocolo, rutas, workflows y estado de calidad.</td><td>Verificación de afirmaciones técnicas del capítulo 5.</td></tr>
+    <tr><td><b>Artefactos de resultados</b><br><span class="small">results/exports, results/reports, results/ui-runs</span></td><td>Tablas maestras, agregados, configuraciones, épocas y reportes de las tres suites.</td><td>Capítulos 4 y 6; todas las cifras de resultados.</td></tr>
+    <tr><td><b>Documentación operativa</b><br><span class="small">README, HANDOFF, openspec, DELIVERY</span></td><td>Uso de la CLI, estructura de resultados, decisiones registradas y estado del proyecto.</td><td>Contraste de alcance y trazabilidad.</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla A.1.</b> Fuentes documentales y artefactos utilizados.</p>
+
+<p>Las cifras de resultados provienen de las exportaciones más recientes de cada suite: <code>exp-sweep-01</code> (360 corridas), <code>exp-sweep-02-satimage</code> (180 corridas) y <code>exp-sweep-03-vehicle</code> (180 corridas). Los valores se calcularon agrupando por configuración sin semilla, tal como lo hace el análisis del sistema. Cuando una cifra proviene de una medición exploratoria —por ejemplo, la estimación de tiempo sin <em>early stopping</em>— se indica en el texto.</p>
+
+<!-- ============ ANNEX ============ -->
+<h1 id="anexo-a">Anexo A. Glosario técnico</h1>
+
+<table>
+  <thead><tr><th style="width:24%">Término</th><th>Definición en el contexto de este trabajo</th></tr></thead>
+  <tbody>
+    <tr><td><b>Benchmark</b></td><td>Conjunto organizado de experimentos que compara configuraciones bajo un protocolo común, con evidencia persistida y criterios explícitos.</td></tr>
+    <tr><td><b>Pre-Benchmark</b></td><td>Etapa previa al benchmark formal en la que se valida la maquinaria, se exploran configuraciones y se toman decisiones con datos.</td></tr>
+    <tr><td><b>Configuración</b></td><td>Combinación concreta de activación, optimizador, tasa de aprendizaje e inicialización, junto con el protocolo de dataset, arquitectura y partición.</td></tr>
+    <tr><td><b>Espacio experimental</b></td><td>Producto cartesiano de las cuatro dimensiones libres: 3 × 2 × 3 × 2 = 36 configuraciones.</td></tr>
+    <tr><td><b>Semilla</b></td><td>Valor que inicializa los generadores pseudoaleatorios. Se usa para reproducir la partición y la inicialización de pesos.</td></tr>
+    <tr><td><b>Repetición</b></td><td>Corrida de la misma configuración con una semilla distinta. Permite estimar la variabilidad del resultado.</td></tr>
+    <tr><td><b>MLP</b></td><td>Perceptrón multicapa: red con capas densas y activaciones no lineales, entrenada por retropropagación.</td></tr>
+    <tr><td><b>Early stopping</b></td><td>Criterio que detiene el entrenamiento cuando la pérdida de validación deja de mejorar durante un número de épocas.</td></tr>
+    <tr><td><b>Restore best weights</b></td><td>Restauración de los pesos de la época con menor pérdida de validación antes de evaluar en prueba.</td></tr>
+    <tr><td><b>Class weight</b></td><td>Peso asignado a cada clase en la función de pérdida para compensar el desbalance. En este trabajo se aplica solo al entrenamiento.</td></tr>
+    <tr><td><b>Accuracy balanceada</b></td><td>Promedio del recall por clase. Es más informativa que la accuracy global cuando las clases están desbalanceadas.</td></tr>
+    <tr><td><b>F1 macro</b></td><td>Promedio no ponderado del F1 de cada clase. Penaliza el mal rendimiento en clases minoritarias.</td></tr>
+    <tr><td><b>Valid / Warning / Invalid</b></td><td>Estados de validación de una configuración: ejecutable, ejecutable con riesgo registrado, o bloqueada por una restricción técnica.</td></tr>
+    <tr><td><b>Comparación controlada</b></td><td>Comparación en la que cambia exactamente una dimensión libre; el efecto es atribuible a ese cambio.</td></tr>
+    <tr><td><b>Comparación multi-variable</b></td><td>Comparación en la que cambian dos o más dimensiones; el delta es solo informativo.</td></tr>
+    <tr><td><b>SSE</b></td><td><em>Server-Sent Events</em>: canal unidireccional servidor → cliente usado para transmitir las épocas en vivo.</td></tr>
+    <tr><td><b>Sidecar</b></td><td>Proceso auxiliar que corre junto a la aplicación principal y le presta un servicio. Aquí es el motor Python empaquetado que sirve la API.</td></tr>
+    <tr><td><b>Sidecar PyInstaller</b></td><td>Ejecutable autónomo generado con PyInstaller que incluye el intérprete, las dependencias y el código del motor.</td></tr>
+    <tr><td><b>Huella del dataset</b></td><td>Resumen SHA-256 del CSV canónico. Permite verificar que dos corridas usaron exactamente los mismos datos.</td></tr>
+    <tr><td><b>Artefacto derivado</b></td><td>Tabla o reporte generado a partir de las corridas persistidas. Se puede reconstruir sin volver a entrenar.</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla A.2.</b> Glosario de términos utilizados en el informe.</p>
+
+<div class="endnote">
+  <p><b>Nota de alcance.</b> Este documento es una síntesis técnica y metodológica preparada para ser ampliada con datos institucionales, referencias bibliográficas y agregados específicos. Las cifras de resultados corresponden al estado del repositorio y de los artefactos de <code>results/</code> al momento de su elaboración. Las afirmaciones sobre la implementación se contrastaron con el código y la suite de pruebas; las afirmaciones sobre el plan original se contrastaron con los documentos de análisis previo.</p>
+</div>
+
+</body>
+</html>
