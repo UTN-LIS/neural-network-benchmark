@@ -2,7 +2,7 @@
 
 ## Archivos
 
-- `Informe-Practicas-Profesionales-Supervisadas.pdf`: versión final para entregar. 38 páginas, índice con números de página, pie de página y marcadores PDF.
+- `Informe-Practicas-Profesionales-Supervisadas.pdf`: versión final para entregar. 39 páginas, índice con números de página, pie de página y marcadores PDF.
 - `informe.html`: fuente editable del informe. Conserva todo el texto, las tablas, las figuras y los estilos de impresión.
 - `assets/`: figuras generadas a partir de las exportaciones reales de `results/exports/`.
 - `build_report.py`: reconstruye el PDF completo desde el HTML.

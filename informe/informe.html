@@ -337,10 +337,11 @@
     <li class="lvl2"><span class="t">7.2 Análisis de las desviaciones principales</span><span class="dots"></span><span class="pg" data-find="7.2 Análisis de las desviaciones principales">33</span></li>
     <li class="lvl2"><span class="t">7.3 Límites del estudio</span><span class="dots"></span><span class="pg" data-find="7.3 Límites del estudio">34</span></li>
     <li class="lvl2"><span class="t">7.4 Trabajo futuro</span><span class="dots"></span><span class="pg" data-find="7.4 Trabajo futuro">35</span></li>
+    <li class="lvl2"><span class="t">7.5 Proyección docente: el sistema como herramienta de aula</span><span class="dots"></span><span class="pg" data-find="7.5 Proyección docente: el sistema como herramienta de aula">35</span></li>
 
-    <li class="lvl1"><span class="t">8. Conclusiones</span><span class="dots"></span><span class="pg" data-find="8. Conclusiones">36</span></li>
-    <li class="lvl1"><span class="t">Fuentes y artefactos consultados</span><span class="dots"></span><span class="pg" data-find="Fuentes y artefactos consultados">37</span></li>
-    <li class="lvl1"><span class="t">Anexo A. Glosario técnico</span><span class="dots"></span><span class="pg" data-find="Anexo A. Glosario técnico">38</span></li>
+    <li class="lvl1"><span class="t">8. Conclusiones</span><span class="dots"></span><span class="pg" data-find="8. Conclusiones">37</span></li>
+    <li class="lvl1"><span class="t">Fuentes y artefactos consultados</span><span class="dots"></span><span class="pg" data-find="Fuentes y artefactos consultados">38</span></li>
+    <li class="lvl1"><span class="t">Anexo A. Glosario técnico</span><span class="dots"></span><span class="pg" data-find="Anexo A. Glosario técnico">39</span></li>
   </ol>
 </section>
 
@@ -845,6 +846,8 @@
 </table>
 <p class="caption"><b>Tabla 5.3.</b> Límites de la aplicación de escritorio y mitigaciones previstas.</p>
 
+<p>La elección de estos formatos no fue solo técnica: respondió a un escenario de aula con equipos heterogéneos, permisos restringidos y conectividad variable. La proyección docente de esa decisión, y el contacto con la cátedra de Inteligencia Artificial, se retoman en la sección 7.5.</p>
+
 <h2 id="s5-7"><span class="num">5.7</span>Calidad, pruebas e integración continua</h2>
 <p>El repositorio mantiene una suite de <strong>280 casos de prueba automatizados</strong> que cubren el núcleo, el servidor y los contratos de datos. La suite corre offline con datasets en memoria; los tests del servidor montan la aplicación con un almacén temporal, que es exactamente para lo que existe la fábrica de la aplicación. A eso se suman dos controles de calidad: <em>ruff</em> para formato y <em>lint</em>, y <em>mypy</em> para chequeo de tipos. El flujo de integración continua corre esos controles y la suite completa en cada <em>pull request</em> y en cada integración a la rama principal; el flujo de escritorio agrega la construcción y el <em>smoke test</em> en los tres sistemas.</p>
 
@@ -1040,6 +1043,20 @@
   <li><strong>Medir costo con más rigor.</strong> Agregar memoria, uso de CPU/GPU y, cuando el entorno lo permita, energía; repetir las mediciones en distintas máquinas para separar el efecto del hardware.</li>
   <li><strong>Endurecer la distribución.</strong> Firma de binarios, notarización en macOS, actualización automática y autenticación si la aplicación se expone fuera de localhost.</li>
 </ol>
+
+<h2 id="s7-5"><span class="num">7.5</span>Proyección docente: el sistema como herramienta de aula</h2>
+
+<p>Más allá de su propósito experimental, el sistema fue pensado como una <strong>herramienta pedagógica y didáctica</strong> que pueda utilizarse en la enseñanza de redes neuronales en la facultad. Esa intención no es una declaración abstracta: la combinación de una interfaz web accesible, una aplicación de escritorio empaquetada, datasets disponibles sin conexión y corridas reproducibles convierte al sistema en un recurso adecuado para demostraciones, trabajos prácticos y exploración guiada en el aula. El objetivo es que un estudiante pueda ver el efecto de una decisión de diseño —una activación, un optimizador, una tasa de aprendizaje o una inicialización— sin tener que reconstruir el entorno experimental desde cero.</p>
+
+<p>En la etapa final del trabajo se tomó contacto con docentes de la <strong>cátedra de Inteligencia Artificial</strong> para presentarles el proyecto y analizar la viabilidad de incorporarlo como parte del material de la materia. La presentación se realizó al profesor <strong>Martín Gramática</strong>, quien se mostró muy positivo sobre esa posibilidad, hizo sugerencias y aportes sobre funcionalidades, y aprobó ampliamente lo desarrollado. Quedó pendiente una reunión con el jefe de cátedra, <strong>Alejandro García</strong>, que no pudo estar presente en el primer encuentro; a través de un contacto realizado por medios digitales se acordó revisar el sistema en una reunión virtual por Google Meet, pendiente de realizarse en los próximos días.</p>
+
+<p>Ese interés institucional tiene un valor que excede la validación técnica. Confirma que el esfuerzo de construir una herramienta trazable, comprensible y utilizable por personas no especializadas tiene sentido en el contexto de la facultad. La incorporación del sistema a la materia se encuentra todavía en evaluación y depende de las instancias académicas correspondientes; por eso el informe no la presenta como un hecho consumado, sino como una <strong>línea de proyección abierta</strong> que se sostiene en el diálogo con la cátedra.</p>
+
+<p>Para que esa adopción fuera viable se analizaron distintas formas de despliegue. Se optó por ofrecer dos formatos complementarios: un <strong>instalador</strong> y un <strong>ejecutable portable</strong>, pensados para que los estudiantes puedan acceder al sistema en las aulas de la facultad sin instalar Python, sin depender de permisos de administración y sin conectividad permanente. El instalador facilita el uso en equipos de laboratorio; el ejecutable portable permite llevarlo en un dispositivo externo y ejecutarlo en máquinas heterogéneas. Los datasets canónicos y los exports de referencia se incluyen en el paquete, de modo que la aplicación funciona offline desde el primer arranque.</p>
+
+<p>El valor didáctico del sistema está en que hace visible lo que normalmente queda oculto en una libreta de experimentos: la configuración exacta, la curva de pérdida, la época en la que se alcanzó el mejor resultado, el efecto del balanceo de clases y la diferencia entre una comparación controlada y una meramente informativa. Un estudiante puede entrenar una configuración, observar su comportamiento en vivo y compararla con otra; el docente puede usar esa evidencia para explicar por qué dos corridas no son comparables si cambiaron varias dimensiones a la vez. La pestaña de funciones de activación, aún pendiente, es precisamente la que más valor tendría en ese contexto: permitiría aislar el efecto de una sola decisión y convertirlo en un ejercicio de laboratorio.</p>
+
+<p>Esta proyección tiene también un sentido de reconocimiento. El sistema se piensa como una forma de devolver a la facultad algo de lo aprendido: una herramienta que nace de las enseñanzas recibidas y que aspira a seguir creciendo con ellas. El agradecimiento a la cátedra de Inteligencia Artificial, a los profesores que acompañaron la presentación y a la institución por el camino transitado forma parte del sentido del trabajo, tanto como los resultados técnicos que se documentan en los capítulos anteriores.</p>
 
 <!-- ============ 8 ============ -->
 <h1 id="s8"><span class="num">8</span>Conclusiones</h1>
