@@ -1,0 +1,125 @@
+name: desktop-autoretry
+
+# GitHub-hosted macOS arm64 runners are intermittently never assigned: the job
+# stays queued for about 15 minutes, runs zero steps and is cancelled. The run
+# then reports "failure" even though no step ever executed, which makes a
+# healthy build look broken. This workflow re-runs only that signature so real
+# failures stay red.
+#
+# Signature of "runner never acquired" (all three must hold):
+#   - job conclusion is "cancelled"
+#   - the job has no steps at all (a real failure always runs "Set up job")
+#   - runner_id is 0/null (no machine was ever assigned)
+#
+# `workflow_run` only fires for workflows that exist on the default branch, so
+# this file takes effect once it lands on `main`. Manual dispatch with a run id
+# lets you dry-run the detection against any past run.
+
+on:
+  workflow_run:
+    workflows: ["desktop"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "desktop workflow run id to inspect"
+        required: true
+      dry_run:
+        description: "Report what would be re-run without touching the run"
+        type: boolean
+        default: true
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: desktop-autoretry-${{ github.event.workflow_run.id || inputs.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  retry:
+    name: re-run jobs that never got a runner
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Three attempts max: attempt 1 and 2 may request a re-run, attempt 3 is final.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.run_attempt < 3)
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
+
+    steps:
+      - name: Detect jobs that never acquired a runner
+        id: detect
+        run: |
+          set -euo pipefail
+
+          if [ -z "${RUN_ID:-}" ]; then
+            echo "::error::A run id is required."
+            exit 1
+          fi
+
+          run_info="$(gh api "repos/$REPO/actions/runs/$RUN_ID" \
+            --jq '[.name, (.run_attempt | tostring), (.conclusion // "")] | @tsv')"
+          IFS=$'\t' read -r workflow_name attempt conclusion <<<"$run_info"
+
+          if [ "$workflow_name" != "desktop" ]; then
+            echo "::error::Run $RUN_ID belongs to workflow '$workflow_name', not 'desktop'."
+            exit 1
+          fi
+
+          gh api "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100" > jobs.json
+
+          jq -r '
+            .jobs[]
+            | select(.conclusion == "cancelled")
+            | select((.steps | length) == 0)
+            | select((.runner_id // 0) == 0)
+            | "\(.id)\t\(.name)"
+          ' jobs.json > never_acquired.tsv
+
+          count="$(wc -l < never_acquired.tsv | tr -d ' ')"
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+
+          {
+            echo "### desktop run $RUN_ID (attempt $attempt, conclusion: $conclusion)"
+            echo
+            if [ "$count" = "0" ]; then
+              echo "No job was cancelled before acquiring a runner: nothing to re-run."
+            else
+              echo "| job | job id |"
+              echo "| --- | --- |"
+              while IFS=$'\t' read -r job_id job_name; do
+                echo "| \`$job_name\` | \`$job_id\` |"
+              done < never_acquired.tsv
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Re-run those jobs
+        if: steps.detect.outputs.count != '0'
+        run: |
+          set -uo pipefail
+
+          failed=0
+          while IFS=$'\t' read -r job_id job_name; do
+            if [ "${DRY_RUN:-false}" = "true" ]; then
+              echo "dry run: would re-run $job_name ($job_id)"
+              echo "- dry run: would re-run \`$job_name\` (\`$job_id\`)" >> "$GITHUB_STEP_SUMMARY"
+              continue
+            fi
+            if gh api -X POST "repos/$REPO/actions/jobs/$job_id/rerun" > /dev/null; then
+              echo "re-run requested: $job_name ($job_id)"
+              echo "- re-run requested: \`$job_name\` (\`$job_id\`)" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::error::could not re-run $job_name ($job_id)"
+              echo "- could not request re-run: \`$job_name\` (\`$job_id\`)" >> "$GITHUB_STEP_SUMMARY"
+              failed=1
+            fi
+          done < never_acquired.tsv
+
+          exit "$failed"
