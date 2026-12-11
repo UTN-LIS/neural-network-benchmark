@@ -284,7 +284,10 @@ The suite runs fully offline (in-memory datasets; no network required).
 GitHub Actions runs the same quality gate on every pull request to `main` and
 every push to `main` (`.github/workflows/ci.yml`: ruff, ruff format, mypy and
 pytest). The desktop installers are built separately by
-`.github/workflows/desktop.yml` only when relevant paths change.
+`.github/workflows/desktop.yml` only when relevant paths change. If a hosted
+runner is never assigned (a macOS arm64 capacity issue that cancels the job
+after about 15 minutes with zero steps), `.github/workflows/desktop-autoretry.yml`
+re-runs that job alone, up to three attempts, without masking real failures.
 
 ## Docker (local deployment)
 

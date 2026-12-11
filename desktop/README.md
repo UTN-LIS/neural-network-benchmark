@@ -116,6 +116,14 @@ the workflow itself) and on every push to `main`. Pushes to feature/staging
 branches do not build. Tags `desktop-v*` and `workflow_dispatch` also trigger
 it.
 
+Hosted macOS arm64 capacity is intermittent: sometimes GitHub never assigns a
+machine, the job waits about 15 minutes with zero steps and is cancelled, and
+the run ends as `failure` without executing anything. `.github/workflows/desktop-autoretry.yml`
+re-runs only jobs that match that signature (cancelled, no runner, no steps),
+up to three attempts. A job that actually ran and failed is never re-run, so
+real breakage stays red. It activates once the file is on `main`; you can
+dry-run the detection with `workflow_dispatch` and a run id.
+
 ## Code signing
 
 The current configuration produces unsigned artifacts:

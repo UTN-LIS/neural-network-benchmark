@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Informe Final de Práctica Profesional Supervisada — Sistema de experimentación y benchmark de redes neuronales</title>
+<style>
+  @page { size: A4; margin: 25mm 30mm 29mm 30mm; }
+  @page :first { margin: 0; }
+
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  body {
+    margin: 0;
+    font-family: Aptos, "Segoe UI", Arial, sans-serif;
+    font-size: 11pt;
+    line-height: 1.2222;
+    color: #111111;
+  }
+
+  h1 {
+    font-size: 13.9pt;
+    line-height: 1.2;
+    font-weight: 700;
+    color: #000000;
+    margin: 0 0 11pt 0;
+    padding-left: 18pt;
+    break-before: page;
+    break-after: avoid;
+  }
+
+  h2 {
+    font-size: 11.6pt;
+    font-weight: 700;
+    margin: 16pt 0 6pt 0;
+    padding-left: 18pt;
+    break-after: avoid;
+  }
+
+  p {
+    margin: 0 0 14.5pt 0;
+    text-align: justify;
+    hyphens: auto;
+  }
+
+  ul {
+    margin: 0 0 14.5pt 0;
+    padding-left: 21.8pt;
+  }
+
+  li {
+    margin: 0 0 5.5pt 0;
+    text-align: justify;
+    hyphens: auto;
+  }
+
+  strong { font-weight: 700; }
+
+  /* ---------- Portada ---------- */
+  .cover {
+    position: relative;
+    width: 210mm;
+    height: 297mm;
+    overflow: hidden;
+    break-after: page;
+  }
+
+  .cover img.brand {
+    position: absolute;
+    top: 66.25pt;
+    left: 77.35pt;
+    width: 423.75pt;
+  }
+
+  .cover .dept {
+    position: absolute;
+    top: 191pt;
+    left: 40pt;
+    right: 40pt;
+    text-align: center;
+    font-size: 16.1pt;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .cover .title {
+    position: absolute;
+    top: 249pt;
+    left: 40pt;
+    right: 40pt;
+    text-align: center;
+    font-size: 19.9pt;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .cover .project {
+    position: absolute;
+    top: 284pt;
+    left: 60pt;
+    right: 60pt;
+    text-align: center;
+    font-size: 16.1pt;
+    line-height: 1.45;
+  }
+
+  .cover .docentes {
+    position: absolute;
+    top: 344pt;
+    left: 70.8pt;
+    width: 440pt;
+    font-size: 12pt;
+    line-height: 1.1;
+  }
+
+  .cover .docentes .label {
+    font-weight: 700;
+    margin-bottom: 12pt;
+  }
+
+  .cover .docentes ul {
+    margin: 0;
+    padding-left: 36pt;
+  }
+
+  .cover .docentes li {
+    font-weight: 700;
+    margin-bottom: 6.4pt;
+    text-align: left;
+  }
+
+  .cover .data {
+    position: absolute;
+    top: 471pt;
+    left: 70.8pt;
+    right: 63pt;
+    font-size: 12pt;
+    line-height: 1.2;
+  }
+
+  .cover .data .field { margin: 0 0 10.6pt 0; }
+  .cover .data .gap { height: 25pt; }
+
+  .cover .field b { font-weight: 700; }
+
+
+  /* ---------- Tabla ---------- */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9.0pt;
+    line-height: 1.24;
+    margin: 4pt 0 10pt 0;
+  }
+
+  thead { display: table-header-group; }
+
+  th {
+    background: #F2F2F2;
+    border: 0.6pt solid #BFBFBF;
+    padding: 3.6pt 4.5pt;
+    text-align: left;
+    vertical-align: top;
+    font-weight: 700;
+  }
+
+  td {
+    border: 0.6pt solid #BFBFBF;
+    padding: 3.6pt 4.5pt;
+    vertical-align: top;
+  }
+
+  tr { break-inside: avoid; }
+
+  .nota {
+    font-size: 9.6pt;
+    color: #444444;
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= PORTADA ================= -->
+<section class="cover">
+  <img class="brand" src="assets/header_cover.png" alt="Universidad Tecnológica Nacional — Facultad Regional Córdoba">
+
+  <div class="dept">Departamento de Ingeniería en Sistemas de Información</div>
+
+  <div class="title">Informe Final de Práctica Profesional Supervisada</div>
+
+  <div class="project">
+    Proyecto COSITCI569 – 
+Desarrollo de aplicaciones de análisis de texto para ingeniería de software
+  </div>
+
+  <div class="docentes">
+    <div class="label">Docentes:</div>
+    <ul>
+      <li>Ing. Marcelo Liberatori </li>
+      <li>Ing. Silvina Rustan </li>
+      <li>Lic. Luis Esteban Damiano </li>
+      <li>Ing. María de los Ángeles Cicerone </li>
+    </ul>
+  </div>
+
+  <div class="data">
+    <div class="field">
+      <b>Estudiante:</b> Agustin Depetris Mayne
+    </div>
+    <div class="field">
+      <b>Legajo:</b> 92141
+    </div>
+    <div class="field">
+      <b>Entidad:</b> Laboratorio de Investigación de Software (LIS)
+    </div>
+    <div class="field">
+      <b>Proyecto:</b> COSITCI569 – 
+Desarrollo de aplicaciones de análisis de texto para ingeniería de software
+    </div>
+    <div class="gap"></div>
+
+    <div class="field">
+      <b>Profesional Supervisor:</b> Emanuel Ravera
+    </div>
+    <div class="field">
+      <b>Profesor Tutor:</b> Damián Nicolás Hernández 
+    </div>
+    <div class="gap"></div>
+
+    <div class="field">
+      <b>Año:</b> 2026
+    </div>
+    <div class="field">
+      <b>Fecha de inicio:</b> 19/10/2026
+    </div>
+    <div class="field">
+      <b>Fecha de finalización:</b> 04/12/2026
+    </div>
+    <div class="field">
+      <b>Total de horas realizadas:</b> 204
+    </div>
+  </div>
+</section>
+
+<!-- ================= 1 ================= -->
+<h1>1. Breve descripción del proyecto</h1>
+
+<p>La Práctica Profesional Supervisada (PPS) se desarrolló en el marco de la carrera de Ingeniería en Sistemas de Información de la Facultad Regional Córdoba de la Universidad Tecnológica Nacional, y tuvo como objeto el diseño, la implementación y la puesta en marcha de un <strong>sistema de experimentación y benchmark para redes neuronales</strong>. El propósito del trabajo no fue construir una red neuronal nueva, sino la infraestructura que la rodea: el conjunto de mecanismos que permiten registrar qué se va a probar, ejecutarlo bajo condiciones controladas, conservar la evidencia, analizarla y comunicar los resultados.</p>
+
+<p>El punto de partida fueron tres scripts monolíticos que entrenaban un perceptrón multicapa sobre distintos datasets, imprimían métricas por consola y no conservaban resultados estructurados. Esa forma de trabajo impedía responder una pregunta central de la disciplina: <em>qué combinación de función de activación, optimizador, tasa de aprendizaje e inicialización conviene para un problema dado, y con qué evidencia se sostiene esa afirmación</em>. El problema tenía tres dimensiones. La primera era <strong>metodológica</strong>: si se modifican varias decisiones al mismo tiempo, no es posible atribuir la diferencia observada a una causa concreta. La segunda era de <strong>trazabilidad</strong>: sin persistir la configuración, la versión del dataset y el entorno de ejecución, cualquier conclusión se vuelve irrepetible. La tercera era <strong>operativa</strong>: un barrido de decenas de configuraciones con varias semillas implica cientos de entrenamientos y un volumen de datos que no se maneja cómodamente desde la consola.</p>
+
+<p>La respuesta fue reconstruir el flujo como un sistema con etapas explícitas —registro, ejecución, comparación, agregación, exportación y análisis— y una regla de diseño central: <strong>cada resultado debe poder rastrearse hasta la configuración exacta y la versión exacta del dataset que lo produjeron</strong>. El espacio experimental quedó definido por 36 configuraciones (3 funciones de activación × 2 optimizadores × 3 tasas de aprendizaje × 2 inicializaciones), replicadas con 5 semillas fijas y clasificadas en tres estados de validación (válida, con advertencia e inválida) que justifican cada combinación sin bloquearla de entrada.</p>
+
+<p>El trabajo atravesó dos etapas. La primera, <strong>Pre-Benchmark</strong>, construyó el núcleo por línea de comandos: persistencia inmutable, protocolo multi-semilla, comparación contra una línea base documentada y un informe estadístico autocontenido. La segunda, <strong>Benchmark definitivo</strong>, convirtió ese núcleo en una aplicación: un servidor HTTP que ejecuta los entrenamientos en un hilo separado para no congelar la interfaz, un frontend sin etapa de compilación y una aplicación de escritorio basada en Electron con un sidecar de Python empaquetado con PyInstaller.</p>
+
+<p>El corpus final se organizó en tres suites: <em>wine_quality</em> (360 corridas, con y sin balanceo de clases), <em>satimage</em> (180 corridas) y <em>vehicle</em> (180 corridas). Las <strong>720 corridas completaron correctamente</strong> y la suite de pruebas automatizadas alcanzó los <strong>280 casos</strong>. Los resultados mostraron que no existe una configuración universalmente superior: el mejor rendimiento depende del dataset, las familias con SGD y tasa 0,001 presentan problemas sistemáticos de convergencia y Tanh aparece con el mejor F1 macro medio en los tres datasets, aunque esa señal es descriptiva y no reemplaza la comparación controlada de activaciones, que quedó pendiente. El cierre dejó un repositorio unificado, documentado y extensible.</p>
+
+<!-- ================= 2 ================= -->
+<h1>2. Rol del estudiante</h1>
+
+<p>Durante el transcurso de la práctica me desempeñé como <strong>responsable del diseño, el desarrollo y la validación de la infraestructura experimental</strong>, con autonomía sobre las decisiones técnicas y metodológicas y con instancias periódicas de seguimiento junto al profesional supervisor. El rol combinó tres frentes que en un equipo más grande suelen estar separados: el análisis de datos, el desarrollo de software y la responsabilidad sobre la validez de lo que se medía. En la práctica, la mayor parte del trabajo consistió en decidir <em>qué</em> construir y <em>qué</em> medir antes de escribir código.</p>
+
+<p>Las principales responsabilidades asumidas fueron:</p>
+
+<ul>
+  <li><strong>Análisis y diseño experimental.</strong> Relevamiento del problema y de los scripts de partida; definición del espacio de 36 configuraciones y de la línea base documentada (ReLU + Adam + tasa 0,001 + inicialización He); criterios de selección de datasets; diseño de los tres estados de validación; protocolo multi-semilla con cinco semillas fijas (42, 123, 7, 2025 y 999); y definición de las métricas de comparación (F1 macro, precisión, recall, épocas ejecutadas, época del mejor modelo y tiempo).</li>
+
+  <li><strong>Desarrollo del núcleo experimental.</strong> Se implementó el motor de entrenamiento (perceptrón multicapa con capas ocultas [32, 16] y batch 32), el registro <em>append-only</em> de configuraciones, corridas y decisiones, la comparación contra la línea base, la agregación de repeticiones, la exportación de snapshots CSV y la generación del informe estadístico autocontenido en HTML y PDF.</li>
+
+  <li><strong>Backend, interfaz y aplicación de escritorio.</strong> API en Python con FastAPI, trabajos de entrenamiento en un único worker, transmisión de progreso en vivo mediante Server-Sent Events, validación en línea de las combinaciones, frontend sin etapa de compilación y aplicación de escritorio con Electron y un sidecar de Python empaquetado con PyInstaller en modo <em>onedir</em>. También se agregó una imagen Docker para despliegue local y una matriz de integración continua que compila en los tres sistemas operativos.</li>
+
+  <li><strong>Aseguramiento de calidad y reproducibilidad.</strong> Construcción de una suite de 280 pruebas automatizadas que cubre el núcleo, el servidor y los contratos de datos; verificación de la reproducibilidad de las corridas; control de la integridad de los artefactos persistidos; y revisión de la documentación técnica del repositorio.</li>
+
+  <li><strong>Análisis estadístico y comunicación.</strong> Interpretación de los resultados de las tres suites, aplicación de pruebas descriptivas e inferenciales (intervalos de confianza al 95 %, t de Welch, U de Mann-Whitney, Kruskal-Wallis y delta de Cliff), redacción del informe técnico y presentación del sistema a la cátedra de Inteligencia Artificial de la facultad.</li>
+</ul>
+
+<p>Es importante precisar qué <strong>no</strong> fue este rol. No consistió en ejecutar un conjunto de tareas indicadas por un tercero ni en programar una funcionalidad preespecificada: la práctica exigió decidir qué variables aislar, qué métricas reportar, qué resultados no eran defendibles y qué deuda técnica convenía dejar visible en lugar de disimular. Esa cuota de decisión fue, posiblemente, el aprendizaje profesional más valioso de la experiencia.</p>
+
+<!-- ================= 3 ================= -->
+<h1>3. Análisis del plan realizado al comienzo de la práctica</h1>
+
+<p>En la propuesta inicial se definió un plan de trabajo de 204 horas, organizado en fases, orientado a construir una infraestructura de consola para comparar configuraciones de redes neuronales y cerrar con un informe técnico. El plan preveía una primera fase de comparación controlada de funciones de activación —con la activación como única variable y el resto de las condiciones fijas— y una segunda fase de análisis de interacciones seleccionadas a partir de esos resultados.</p>
+
+<p>Durante la ejecución se cumplieron los plazos y la carga horaria previstos, y se mantuvo la metodología iterativa de trabajo. Sin embargo, la evidencia empírica obtenida en las primeras semanas motivó ajustes técnicos profundos que redirigieron el alcance hacia un producto más amplio y, a la vez, dejaron una parte del plan original sin implementar. La siguiente tabla contrasta lo planificado con lo efectivamente realizado.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:18%">Aspecto</th>
+      <th style="width:26%">Planificado inicialmente (propuesta)</th>
+      <th style="width:30%">Ejecutado realmente</th>
+      <th style="width:26%">Justificación del desvío</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Alcance del producto</strong></td>
+      <td>Infraestructura de consola para registrar, ejecutar y comparar configuraciones.</td>
+      <td>Consola, aplicación web con progreso en vivo (SSE) y aplicación de escritorio instalable y portable.</td>
+      <td>La consola es eficiente para barridos, pero incómoda para explorar una corrida y ver la curva en vivo. La ampliación reutilizó el mismo núcleo.</td>
+    </tr>
+    <tr>
+      <td><strong>Fase 1: comparación de activaciones</strong></td>
+      <td>Experimento controlado con la activación como única variable y el resto fijo.</td>
+      <td>No implementada. La pestaña quedó deshabilitada y rotulada como funcionalidad planificada.</td>
+      <td>Se priorizó el corpus completo, el análisis estadístico y la aplicación. Sin esta fase no existe atribución causal del efecto de la activación.</td>
+    </tr>
+    <tr>
+      <td><strong>Fase 2: interacciones</strong></td>
+      <td>Analizar un subconjunto de combinaciones relevantes surgidas del Pre-Benchmark.</td>
+      <td>Barrido completo de 36 configuraciones con 5 semillas en tres datasets, más dos brazos de balanceo en wine_quality.</td>
+      <td>El <em>early stopping</em> redujo el costo y volvió viable el barrido completo. Se ganó cobertura y sistematicidad; se perdió focalización.</td>
+    </tr>
+    <tr>
+      <td><strong>Datasets</strong></td>
+      <td>Banknote, Wine y Wine Quality.</td>
+      <td>wine_quality, satimage y vehicle. Los tres primeros quedaron solo en la prueba exploratoria.</td>
+      <td>Banknote es binario y de cuatro features; Wine tiene 178 registros. Los definitivos cubren desbalance extremo, muchas features y un caso pequeño y balanceado.</td>
+    </tr>
+    <tr>
+      <td><strong>Métricas de recursos</strong></td>
+      <td>Memoria, uso de CPU/GPU y consumo energético, además de las métricas de calidad.</td>
+      <td>Tiempo, cantidad de parámetros, épocas ejecutadas y entorno. Sin memoria ni energía.</td>
+      <td>El entorno es CPU-only y no ofrece mediciones energéticas confiables. Se prefirió no reportar un dato dudoso antes que presentarlo como evidencia.</td>
+    </tr>
+    <tr>
+      <td><strong>Arquitectura</strong></td>
+      <td>Una o dos arquitecturas de referencia.</td>
+      <td>Un único perceptrón multicapa con capas ocultas [32, 16] y batch 32 en todo el corpus.</td>
+      <td>Fijar la capacidad preserva la comparabilidad: cambiarla por dataset habría confundido arquitectura con rendimiento.</td>
+    </tr>
+    <tr>
+      <td><strong>Repeticiones</strong></td>
+      <td>Repetir una selección acotada de experimentos.</td>
+      <td>Cinco semillas fijas para las 36 configuraciones de cada suite.</td>
+      <td>El costo se volvió manejable con <em>early stopping</em>. Se gana estabilidad estadística; se resigna exploración adicional.</td>
+    </tr>
+    <tr>
+      <td><strong>Entregables</strong></td>
+      <td>Repositorio de código y reporte interno de resultados.</td>
+      <td>Repositorio documentado, datasets reproducibles, informe técnico y aplicación distribuible con instalador y ejecutable portable.</td>
+      <td>Se priorizó que un tercero —otro estudiante o un docente— pudiera repetir y extender el trabajo sin reconstruir el entorno.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>3.1. Lo que se conservó del plan</h2>
+
+<p>El núcleo metodológico de la propuesta se sostuvo sin excepciones: el flujo de seis etapas, la regla de trazabilidad, los tres estados de validación, la línea base explícita y la separación entre registro, ejecución y análisis. También se conservó la intención de fondo: el objeto de estudio no era una red neuronal, sino la <strong>comparación justa entre configuraciones</strong>. Las desviaciones afectaron el alcance y el orden de las fases, no el principio de que cada afirmación debía poder sostenerse con evidencia reproducible.</p>
+
+<h2>3.2. Las desviaciones principales</h2>
+
+<p><strong>La comparación de activaciones quedó pendiente.</strong> Es la desviación más relevante para la lectura del trabajo. Los efectos marginales que muestra el sistema —Tanh por delante de ReLU y Sigmoid en los tres datasets— son descriptivos: mezclan activaciones con distintos optimizadores, tasas e inicializaciones. No permiten afirmar que Tanh sea mejor <em>por ser Tanh</em>, porque la variable no se aisló. La pestaña quedó deshabilitada de forma deliberada, en lugar de simularse o presentarse a medias, para que la deuda fuera visible y no se confundiera con un resultado.</p>
+
+<p><strong>Los datasets definitivos no son los del análisis previo.</strong> Los criterios de selección se conservaron, pero se aplicaron a un conjunto distinto. La decisión mejoró la diversidad del corpus: los tres datasets finales representan regímenes complementarios, mientras que los candidatos iniciales repetían problemas acotados. El costo es que la comparación con la prueba exploratoria no es directa y que el corpus sigue limitado a datos tabulares de clasificación.</p>
+
+<p><strong>El alcance creció más allá de la consola.</strong> La aplicación web resolvió una fricción real de uso y la aplicación de escritorio resolvió la distribución en un aula sin exigir Python instalado. La ampliación tuvo costos concretos —concurrencia, empaquetado, integración continua multiplataforma— y el riesgo de convertir el proyecto en dos sistemas. Ese riesgo se contuvo con una disciplina explícita: la interfaz no reimplementa el dominio, lo consume. Aun así, la expansión consumió tiempo que podría haberse dedicado a la fase de activaciones, y esa tensión es parte honesta del balance.</p>
+
+<p><strong>Se ejecutó el espacio completo en lugar de una selección.</strong> La fase 2 preveía un conjunto acotado de interacciones; en la práctica se corrió todo el espacio. El resultado es un corpus más adecuado para describir el comportamiento general que para confirmar una hipótesis puntual. Es una diferencia de naturaleza, no solo de tamaño: el barrido permite ver el panorama, pero deja la interpretación causal para análisis posteriores.</p>
+
+<h2>3.3. Balance del desvío</h2>
+
+<p>Las diferencias respecto del plan no respondieron a incumplimientos, sino a la naturaleza de un proyecto de ingeniería aplicada: detectar temprano las restricciones reales y adaptar el diseño para obtener resultados defendibles. El plan original apostaba a una hipótesis específica; la ejecución produjo una plataforma que permite formular muchas hipótesis. Esa sustitución tiene un costo científico —la fase de activaciones— y un beneficio práctico —una herramienta que la facultad puede seguir usando—. La decisión de documentar ambos lados, en lugar de presentar solo el beneficio, es la que permite evaluar el trabajo con honestidad.</p>
+
+<h2>3.4. Gestión del cambio y aprendizajes sobre la planificación</h2>
+
+<p>Los cambios no se decidieron de forma improvisada ni se comunicaron al final: cada uno se documentó en el repositorio —notas de diseño, README y registro de estado— y se contrastó con el supervisor antes de avanzar. Esa práctica permitió distinguir tres tipos de decisión: las que corregían un supuesto equivocado, las que ampliaban el alcance y las que postergaban una funcionalidad. Nombrarlas por separado evitó que una ampliación se presentara como una corrección técnica y que una postergación se disimulara como un cambio menor.</p>
+
+<p>La planificación por fases también ayudó: cada etapa cerró con un artefacto verificable —el núcleo por consola primero, el análisis estadístico después, la aplicación al final—, de modo que una desviación se detectaba contra algo concreto y no contra una idea. El costo de esa disciplina fue tiempo de documentación; el beneficio fue poder reconstruir, meses después, por qué se había tomado cada decisión. En un proyecto que depende de la reproducibilidad, esa memoria escrita no es un lujo: es parte del producto.</p>
+
+<p>En retrospectiva, el plan original subestimó el costo de construir la infraestructura y sobrestimó la facilidad para aislar variables en un tiempo acotado. No fue solo un error de estimación: fue la consecuencia de planificar sin haber medido el terreno. La lección es concreta: planificar por hipótesis y por riesgo, no por lista de funcionalidades; proteger un presupuesto de tiempo para la fase de investigación y definir desde el inicio qué significa “terminado” para cada entregable. El alcance crece con facilidad cuando el límite no está escrito.</p>
+
+<!-- ================= 4 ================= -->
+<h1>4. Materias de la carrera con relación directa a la actividad realizada</h1>
+
+<p>El desarrollo de la práctica integró de manera directa conocimientos teóricos y metodológicos adquiridos a lo largo de la carrera de Ingeniería en Sistemas de Información. La relación no fue abstracta: cada materia aportó un marco que se tradujo en decisiones concretas de diseño, implementación o validación.</p>
+
+<ul>
+  <li><strong>Inteligencia Artificial.</strong> Constituyó el eje conceptual del trabajo. Se aplicaron el modelo de perceptrón multicapa, las funciones de activación (ReLU, Sigmoid y Tanh), los optimizadores (Adam y SGD), las tasas de aprendizaje, las inicializaciones (Xavier y He), la retropropagación, el sobreajuste, la selección de modelo y el <em>early stopping</em>. También se trabajó con problemas de clasificación multiclase, desbalance de clases, métricas agregadas como el F1 macro y la diferencia entre un resultado descriptivo y una conclusión causal.</li>
+
+  <li><strong>Probabilidad y Estadística.</strong> Resultó fundamental para que los resultados fueran algo más que números. Se aplicaron estadísticos descriptivos con media y desvío, intervalos de confianza al 95 %, pruebas de hipótesis no paramétricas (U de Mann-Whitney y Kruskal-Wallis), la t de Welch para varianzas desiguales y el delta de Cliff como tamaño de efecto. La materia también aportó el criterio para entender por qué cinco semillas no eliminan la variabilidad y por qué no se puede afirmar que una configuración es mejor sin controlar la incertidumbre.</li>
+
+  <li><strong>Algoritmos y Estructuras de Datos.</strong> Se aplicó en la organización del espacio experimental (36 configuraciones agrupadas por <em>group_key</em>, no por identificador de corrida), en la construcción de rankings y agregaciones, en el uso de huellas SHA-256 para versionar datasets, en el procesamiento eficiente de los historiales de épocas y en la gestión de estructuras de datos para los trabajos en memoria del servidor. El diseño del pipeline obligó a pensar el costo de recorrer cientos de corridas y de conservar solo lo necesario.</li>
+
+  <li><strong>Paradigmas de Programación.</strong> Se empleó el diseño orientado a objetos para modelar configuraciones, corridas, reglas de validación y resultados, y se cuidó la separación entre cálculo y transporte. La idea de funciones puras y de estado explícito fue clave para la reproducibilidad: el motor siembra las fuentes aleatorias al inicio de cada corrida y no depende de estado oculto. En el frontend se trabajó con un paradigma orientado a eventos, consumiendo un flujo de progreso sin bloquear la interfaz.</li>
+
+  <li><strong>Diseño de Sistemas de Información.</strong> Aportó el enfoque para descomponer el sistema en capas, definir contratos entre cliente y servidor, modelar la persistencia y garantizar la trazabilidad. Decisiones como separar las corridas crudas de los artefactos derivados, o distinguir el almacén de la interfaz del almacén de las suites, provienen directamente de pensar el sistema como un conjunto de responsabilidades y no como un conjunto de scripts.</li>
+
+  <li><strong>Ingeniería de Software.</strong> Se aplicó en la definición del alcance y de los requisitos, en la entrega iterativa, en la construcción de una suite de 280 pruebas automatizadas, en la integración continua multiplataforma, en el versionado y en la documentación. También aportó el vocabulario para nombrar lo que quedó pendiente: deuda técnica visible, límites conocidos y decisiones conscientes. La materia fue el puente entre “funciona en mi máquina” y “otra persona puede reproducirlo”.</li>
+
+  <li><strong>Gestión de Datos.</strong> Se trabajó con datasets públicos, caché local, CSV canónicos, esquemas estables y verificación de integridad mediante huellas digitales. La exportación de snapshots inmutables y la separación entre datos de entrada, resultados crudos y reportes derivados son decisiones de gestión de datos antes que de programación. El sistema solo es reproducible porque los datos y su versión quedan identificados.</li>
+
+  <li><strong>Arquitectura de Computadoras y Sistemas Operativos.</strong> Fue clave para dimensionar un entorno CPU-only, entender la diferencia entre hilos y procesos, convivir con las limitaciones del intérprete de Python, administrar memoria y tiempos de ejecución, y comprender el comportamiento del sistema de archivos y de los puertos locales. El empaquetado del <em>sidecar</em>, la imagen Docker y las diferencias entre sistemas operativos en la integración continua obligaron a aplicar esos conceptos en un caso real.</li>
+
+  <li><strong>Redes de Información.</strong> Se aplicó en el diseño de la API HTTP, la definición de rutas y códigos de estado, la validación de contratos JSON, el uso de Server-Sent Events para el progreso en vivo, la configuración de puertos y la comunicación entre la aplicación de escritorio y su proceso de Python. La elección de SSE en lugar de WebSocket respondió a un criterio de arquitectura: el flujo es unidireccional y la reconexión automática del navegador simplifica el cliente.</li>
+
+  <li><strong>Comunicación e Inglés Técnico.</strong> Se aplicaron en la redacción del informe, en la documentación del repositorio y en la lectura de documentación técnica y de trabajos de referencia. La decisión de mantener los identificadores del código y las columnas de datos en inglés, mientras la interfaz y los informes quedan en español, respondió a una convención de legibilidad y no a una preferencia personal.</li>
+</ul>
+
+<p>No todas las materias tuvieron el mismo peso. Las asignaturas de gestión y economía no se vincularon de forma directa con el desarrollo, y sería incorrecto forzar esa relación. En cambio, la base matemática de Análisis Matemático sí estuvo presente en la comprensión del descenso por gradiente y de la retropropagación, aunque el trabajo se apoyara en bibliotecas que resuelven el cálculo. Reconocer qué materias se aplicaron, cuáles se aplicaron parcialmente y cuáles no, también forma parte de una lectura honesta de la formación.</p>
+
+<!-- ================= 5 ================= -->
+<h1>5. Experiencia durante la realización de la práctica</h1>
+
+<p>La realización de la PPS constituyó una experiencia formativa valiosa en lo técnico, en lo metodológico y en lo profesional. El aprendizaje más importante no fue una tecnología puntual, sino haber vivido el recorrido completo de convertir un conjunto de scripts en un sistema que otra persona puede usar, repetir y auditar.</p>
+
+<p>En el plano técnico, el principal desafío fue la integración. Cada pieza funcionaba por separado —el motor de entrenamiento, la persistencia, la API, el frontend, el empaquetado— y el problema apareció en las juntas: la concurrencia entre la interfaz y el entrenamiento, la cancelación de una corrida, el progreso en vivo, la diferencia entre el entorno de desarrollo y el ejecutable empaquetado, o el comportamiento distinto de la integración continua en cada sistema operativo. Resolver esos bordes me obligó a comprender mejor el ciclo de vida de un proceso, el manejo de errores y el valor de los contratos explícitos.</p>
+
+<p>En el plano metodológico, incorporé el valor del rigor en proyectos de ingeniería: documentar cada iteración, separar la exploración de la validación, conservar la evidencia y respaldar cada conclusión con datos en lugar de apreciaciones. Aprendí que un resultado negativo también es un resultado: comprobar que no existe una configuración universalmente superior, o que una familia de optimizadores falla de manera sistemática, es información útil para quien use el sistema. Y aprendí que la honestidad metodológica no consiste solo en reportar lo que salió bien, sino en dejar explícito qué no se hizo y por qué.</p>
+
+<p>En el plano profesional, la práctica me permitió ejercer un rol de responsabilidad sobre un producto completo, con autonomía para tomar decisiones y con la obligación de justificarlas. El seguimiento con el supervisor fue un espacio para contrastar criterios, detectar desvíos a tiempo y aprender a comunicar avances y dificultades sin maquillarlos. La presentación del sistema a la cátedra de Inteligencia Artificial agregó una dimensión distinta: explicar el trabajo a personas que no habían participado del desarrollo, escuchar sugerencias y aceptar que la adopción institucional depende de instancias que exceden al proyecto. Esa experiencia me acercó a la idea de devolver a la facultad una herramienta construida con lo que la facultad me enseñó.</p>
+
+<p>Si tuviera que señalar qué haría distinto, mencionaría tres decisiones. Primero, reservar desde el inicio un tiempo protegido para la fase de comparación de activaciones, en lugar de asumir que el avance del producto lo iba a permitir. Segundo, construir una versión mínima utilizable antes de ampliar el alcance, para validar con usuarios reales qué fricciones importaban. Tercero, medir el costo de cada extensión antes de aceptarla: la aplicación de escritorio fue valiosa, pero su empaquetado y su integración continua consumieron más tiempo del previsto. Estas correcciones no niegan lo hecho; son la consecuencia natural de haber aprendido a planificar con evidencia.</p>
+
+<p>El balance final es positivo. La práctica cerró con un sistema funcionando, con evidencia reproducible, con documentación y con una línea de trabajo abierta para futuros estudiantes. También cerró con deudas visibles y con límites claros, que prefiero dejar escritos antes que ocultos. Esa combinación —resultados, límites y decisiones justificadas— es, quizás, la enseñanza más duradera que me llevo de la carrera.</p>
+
+</body>
+</html>
